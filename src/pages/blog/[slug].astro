@@ -52,3 +52,34 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 		</article>
 	</main>
 </BaseLayout>
+
+<script>
+	// Diagrams are rare, so mermaid is pulled in as its own chunk and only on
+	// the posts that actually contain one.
+	const diagrams = document.querySelectorAll<HTMLElement>("pre.mermaid");
+
+	if (diagrams.length > 0) {
+		const { default: mermaid } = await import("mermaid");
+		const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+		mermaid.initialize({
+			startOnLoad: false,
+			// Diagram source is authored in the repo, never user input.
+			securityLevel: "strict",
+			theme: prefersDark ? "dark" : "neutral",
+			fontFamily: "var(--font-body)",
+			themeVariables: { fontSize: "15px" },
+			flowchart: { curve: "basis", useMaxWidth: true },
+			sequence: { useMaxWidth: true },
+			gantt: { useMaxWidth: true },
+		});
+
+		try {
+			await mermaid.run({ nodes: diagrams });
+		} catch {
+			// A malformed diagram should not take the rest of the page with it;
+			// the source stays visible in the <pre> as a fallback.
+			for (const node of diagrams) node.dataset.diagramFailed = "true";
+		}
+	}
+</script>

@@ -645,6 +645,32 @@ h3 {
 	font-size: 0.9rem;
 }
 
+/* Mermaid diagrams. Before hydration this is the raw diagram source, so it is
+   kept quiet and monospaced; once rendered the <pre> holds an <svg> instead. */
+.prose > pre.mermaid {
+	display: flex;
+	justify-content: center;
+	padding: 1.25rem 1rem;
+	border: 1px solid var(--line);
+	background: var(--bg-tint);
+	color: var(--muted);
+	line-height: 1.5;
+	text-align: center;
+}
+
+.prose > pre.mermaid svg {
+	height: auto;
+	max-width: 100%;
+}
+
+/* Rendering failed: show the source as a readable code block rather than a
+   centred blob of half-formatted text. */
+.prose > pre.mermaid[data-diagram-failed] {
+	display: block;
+	text-align: left;
+	border-color: color-mix(in oklab, var(--line) 60%, crimson);
+}
+
 .prose code {
 	border-radius: 4px;
 	background: var(--code-bg);

@@ -2,6 +2,7 @@ import expressiveCode from "astro-expressive-code";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeSlug from "rehype-slug";
 import { defineConfig, fontProviders } from "astro/config";
+import remarkMermaid from "./src/lib/remark-mermaid.mjs";
 
 export default defineConfig({
 	// Must match the custom domain in wrangler.jsonc: it is the origin used for
@@ -33,6 +34,9 @@ export default defineConfig({
 	],
 
 	markdown: {
+		// Claims ```mermaid fences before Expressive Code can highlight them as
+		// source: user plugins run ahead of the ones integrations append.
+		remarkPlugins: [remarkMermaid],
 		rehypePlugins: [
 			rehypeSlug,
 			[

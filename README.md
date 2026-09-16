@@ -55,6 +55,28 @@ Tag code fences with a language (` ```bash `, ` ```yaml `) so
 [Expressive Code](https://expressive-code.com/) can highlight and frame them;
 untagged fences render as plain text.
 
+### Diagrams
+
+A ` ```mermaid ` fence becomes a rendered [Mermaid](https://mermaid.js.org/)
+diagram instead of a highlighted code block:
+
+````markdown
+```mermaid
+flowchart LR
+    A["Your ISP"] --> B["Transit provider"] --> C["The internet"]
+```
+````
+
+`src/lib/remark-mermaid.mjs` rewrites the fence to a `<pre class="mermaid">`
+before Expressive Code can claim it, and the post layout renders it in the
+browser. Mermaid is a dynamic import, so the ~700 kB library is fetched only on
+pages that actually contain a diagram and never on the ones that do not.
+
+The theme follows `prefers-color-scheme` like the rest of the site. Label markup
+such as `<br/>` works because the fence body is HTML-escaped on the way through.
+If a diagram fails to parse, the source stays visible rather than the page
+breaking.
+
 ## Machine-readable endpoints
 
 The site publishes a few things for crawlers, feed readers and agents. All of
