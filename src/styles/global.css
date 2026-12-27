@@ -63,13 +63,13 @@ h1, h2, h3 { font-stretch: 88%; text-wrap: balance; }
 #model { opacity: 0; transition: opacity 0.9s; }
 html.live #model { opacity: 1; }
 /* What stands there until the model is in: the same view, with some to spare on every side, and a few blurred bytes until that is in too. */
-.poster { z-index: 0; background-image: var(--poster); background-position: center; background-repeat: no-repeat; background-size: max(100vw, 133.4vh, min(135vw, 244.6vh)) auto; --poster: url("/img/house-day.webp"), url("data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAABwBgCdASooAB4APu1mq06ppaQiKqwBMB2JYgCuT3Pv/gfas/22h+nW3Gd7AVr6znRGFJ3QJhYGZ7NoDgAA/t6Os/48D4Pv4Gyric4OGYaP7uBbmREbBQk9pn6Jlc6d3x9Aocsk1B52hACQkCzQUIp5n6qk18ExvqlLr/OFfG+pf/pQITZvBSQWJaZq6qzKTspygFETwbyq3y+OL47o2PzuhhTXVj8AYH595RuH7Br5QmP863Zot9wOBW002YAA"); }
-:root[data-light="gold"] .poster { --poster: url("/img/house-gold.webp"), url("data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAABQBgCdASooAB4APu1iqVAppSOisBVaqTAdiWQArDN1egBkj8t8Xp3+EGjoFI0b0/bZUzAfeXlNkbJtgAD+6nPjaA0PDnaMzYsLxjTwgchnZIQQDlTDBLVuG0h1Tj17ZfxhgXFv9FlvsEphATBEfM3yTXRbMm+SFDSmljZgTuMFdfgaeR2uyiCuNRGHik6/Ygs3koLDB5/h1ZHkNfoPGUWezqwRxhYTMWmqdfS0Zs4BqAEmW4vVeD0hdSPP4gkjpqSI1a3kdgAAAA=="); }
-:root[data-light="night"] .poster { --poster: url("/img/house-night.webp"), url("data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAAAQBgCdASooAB4APt1aok2opSMiNVv8ARAbiWoArkv/BGQs6Dw/QfreIz/++iRmc8n2uEaDStGu/QAA/p0FPeuNKM3+PLknBnqQtkY1eRuhM7/O9kLIybjvHZLzNv2wAGy/j9fvH6iCcT9ycGW0iehem87ljvTDSuTDD5ZHzb0zUi1PaEJMWR8saB++V0mgf1N9oZ2m/mAB0jP7kZj4jef4d5xm//FCZ+f0bfgNQZ+AaEFUAAA="); }
+.poster { z-index: 0; background-image: var(--poster); background-position: center; background-repeat: no-repeat; background-size: max(100vw, 133.4vh, min(135vw, 244.6vh)) auto; --poster: url("/img/house-day.webp"), url("data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAABQBgCdASooAB4APu1gqE2ppaOiKq35MB2JYgCy7U2J/gkV0TWdnxLcbD5BEBhYXuNxoYKl2jLwm58iwAD+3rHYcPWC6qiZ3NInoae8UZ0IPVeaqCsMAY7YkhBhT46PPP7MSZvlaMgA/B0/EeLCL6T+DEGJgl8cdPY/pBX/ITiBh3liHtAm5pQusIU93ucCt0Xs7IpA6ZSRBcWJkX73Oyzjtri8YXBgPZcxxWGL7jytPVz2B5UEqAAA"); }
+:root[data-light="gold"] .poster { --poster: url("/img/house-gold.webp"), url("data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAABQBgCdASooAB4APu1gqVCppKOisBVaqTAdiWQAp0eDugBkjyTITV9UeopuhmcGl5x2drUK2PtjWJZwAAD+6msq7YTC/j1EDcEs8X1oIs2kA3LJWmA1daUd+A8Qds3KEFabdayfWqTM67wQG40Ttbz2YQoP4e5lA+ih3uFPnMk/t64CqaPTwFBOZqCK9lG4crEh1XiDAVjR3lGz6Tirb99YK8KqhGEQylcLEB3Rvlq9MIAxWG4bDJ6tj6WzVGvojIfBHe49pjM2gAAA"); }
+:root[data-light="night"] .poster { --poster: url("/img/house-night.webp"), url("data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAAAwBgCdASooAB4APuFepU2opSOiNVgMARAcCWoAsR+cynhWWJk93lG0zcME76+UowapdImEqkSfj6AAAP6dBT3rjSjN/jy5JwZ6kQ6IciuAwnXqHysJysklO5eSxVgvYLUAonPaC42/uLjJk+PUZrA7wCTxmzNU2T43dUGPQRWgDv941KFGIxmjM+k0VETUQvR3mfGh+pdSAUpzde0JDxop0p34zpAXdvrDccAbj7elqNsfGKgAAA=="); }
 @media (max-width: 799.98px) {
-	.poster { background-size: cover; --poster: url("/img/house-day-s.webp"), url("data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAABwBQCdASoUACsAPu1gqk2ppSQiMBVdUTAdiWQAtRtGAjV/s+wC2tJ+S7uy403d1ujRdpUgAP7uOsXg3VJcFSVbqqLJbl2XBzo0RHjySiccHfSPOE5+Y5tjcnqfvehDoWJYJ6UyuCzGOGydICCD1ToCRKBESBuVSczq9tLWiD758rOkInmZuEJWqZiPHjt2vZ0CO3tNLO6scAgw5v6Q1k2DLiDUYyYFumIRHWIW/qXm3AlGBSwGJ5HkAAA="); }
-	:root[data-light="gold"] .poster { --poster: url("/img/house-gold-s.webp"), url("data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAADwBQCdASoUACsAPu1mqk4ppaQiKrgN+TAdiWIAtP0KwRG0Ln/D9Rfkbgr5m/a2LNikAqvRvmTOMAD+6nh/wG4tFfCyoPozagy22KIPF5tCyxTGUqBw6ePxhIWDI1e93JTHJnpAnFBYhLne2tJZfE7Dwm8GuA6ZeKoLGoAJdeDEGUIZUwx31NSSR1NJZ4bjX0JymvIJwEBjwGxxOloCBMtnrH+buCwrlHQCREFRY4t3xSxA/gAAAA=="); }
-	:root[data-light="night"] .poster { --poster: url("/img/house-night-s.webp"), url("data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAADwBACdASoUACsAPu1qrVEppaQipWzJMB2JYgCnTYyB1Z2aIsupHGg5T1qsq7hUdGAA/uh0DlAjHidpWk/Q1hxjt4KReHWzk1plRO7c1fW3SX/BJHVWHukuW7UCQLmhkpLbKZBkhj1/2/EEPvnO+0hx7flvNFd9kosauYQWFUXG/olgjrhJKvYn9gijhZksHiBs0Mz9xl0OuUkr6s7JK8k76mfq0s1mZnKyKFH3sS4OdgAA"); }
+	.poster { background-size: cover; --poster: url("/img/house-day-s.webp"), url("data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAABwBQCdASoUACsAPu1iqk4ppaQiKrgN+TAdiWYAqSfBalP/lNsFOnVYMdzrQMx68vIsGA6AAP7uOrxHNy8TuNQjQwg4Z7regTZh2pFs3j0QKR45Pl1EoEdGSlqfveiNUeZTnZUkGSrc7LUp06htE5rEWrFeZ6fmVIJOpBerlad3zyj+pTID44+KQObcKuJYtw3rAwEo1vErDbd+09tt2WbxuBr8fnUnsOdIfn1s2OtNQPCruvwK6JyBfrfWzqFb0U3zqWCGRHPkAAAA"); }
+	:root[data-light="gold"] .poster { --poster: url("/img/house-gold-s.webp"), url("data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAACQBgCdASoUACsAPu1oqk2ppqQiKrgN+TAdiWIAuzOzOAyyAiNlaOTsZsuTEnBgireO/q3ErjyX6pqcQ4/wAP7x1/qCaKHInGT+HX01IOvWtzseqzgJNeXd2BTGyWJgKAWfEyPi+SGB8FUW677xluz2Ytah2u4/Bdp0xAfxqwJIFpwH0HlESeFEINKvhcyuxZwQWVjDYwV8IW0lng+L2db4RbAH0pzZCMVlyQNecTl60vasuBhBwFxdWoFPOicO2+sDAAAA"); }
+	:root[data-light="night"] .poster { --poster: url("/img/house-night-s.webp"), url("data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAADQBgCdASoUACsAPu1orVCppaQipWzJMB2JZgCnTY1f4GYc9VpgAI5Ct+MIxb7o7eJBCazXl/B/Ktf8r7QoVEAA/m6BunYh7FpHYQtLVAXS5po5g12ta36ex+yeBhja8VYYyLnV9IAD1FXbg/FhS6/cyMpi9mjUu7FgIFddhgB9K3W7eWV4ZVzMKFgiFGn94V1d8UKqwEiTh9aXp1c+ZF/z//mRSqscNC2qtsCrL0CnmyoMILrdWAAA"); }
 }
 #loading { position: fixed; z-index: 3; inset: auto 0 0; height: 4px; background: #ffc21a; transform-origin: 0 50%; scale: 0 1; transition: scale 0.3s, opacity 0.4s 0.3s; }
 html:is(.live, .flat) #loading { opacity: 0; }
@@ -139,6 +139,16 @@ html.tour .index h3 button { display: block; min-height: 44px; padding: 0 0.4rem
 .back-one.back-one { display: flex; align-items: center; gap: 0.2rem; width: auto; padding: 0 1.2rem 0 0.7rem; border-radius: 24px; background: var(--ink); color: var(--sheet); font: 550 1.0625rem/1 var(--sans); }
 .tools > [hidden][hidden][hidden] { display: none; }
 .tools > :active, .card button:active { translate: 0 1px; }
+/* One icon for every place. */
+/* Beside the bar, so the icons stay where they are when it comes and goes. */
+@media (min-width: 800px) { .tools > .back-one { position: absolute; right: calc(100% + 8px); top: 3px; } }
+.tools > .dock { display: flex; width: auto; height: auto; border-radius: 0; cursor: auto; translate: none; }
+.dock button { position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.tools a { position: relative; }
+.dock button:hover, .tools a:hover { background: rgb(128 150 180 / 0.2); }
+.dock button[aria-current] { background: rgb(128 150 180 / 0.34); }
+.tools [data-name]::after { content: attr(data-name); position: absolute; bottom: calc(100% + 12px); left: 50%; translate: -50% 0; padding: 0.15rem 0.6rem; background: #0c2030; color: #fff; font-size: 1rem; font-weight: 550; line-height: 1.5; white-space: nowrap; pointer-events: none; opacity: 0; }
+.tools [data-name]:is(:hover, :focus-visible)::after { opacity: 1; }
 
 /* The phone from the desk. */
 .phone { width: 100%; display: grid; gap: 2px; padding: 0.5rem; border-radius: 26px; background: #0e1624; color: #fff; }
@@ -221,6 +231,8 @@ html.tour .index h3 button { display: block; min-height: 44px; padding: 0 0.4rem
 .prose :is(h2, h3, h4):hover .heading-anchor, .heading-anchor:focus-visible { opacity: 0.6; }
 
 @media (max-width: 799px) {
+	.tools > .dock { display: none; }
+	.tools [data-name]::after { display: none; }
 	.top { gap: 1.1rem; padding-block: 0.9rem; white-space: nowrap; }
 	.top nav { gap: 1.1rem; }
 	.hero { padding: 4rem var(--gutter) 1.4rem; display: flex; flex-direction: column; justify-content: space-between; }

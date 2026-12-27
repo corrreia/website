@@ -51,7 +51,11 @@ const scenes = [["on", "All on"], ["off", "All off"], ["movie", "Film night"], [
 
 		<div class="tools">
 			<button type="button" class="back-one" data-back hidden><Icon name="left" size={24} />Back</button>
-			<a href="#index" aria-label="The list"><Icon name="list" size={26} /></a>
+			<nav class="dock" aria-label="Places">
+				<button type="button" data-go="all" data-name="The whole place"><Icon name="island" size={24} /><span class="sr">The whole place</span></button>
+				{stops.map((stop) => <button type="button" data-go={stop.id} data-name={stop.name}><Icon name={stop.icon} size={24} /><span class="sr">{stop.name}</span></button>)}
+			</nav>
+			<a href="#index" data-name="The list" aria-label="The list"><Icon name="list" size={26} /></a>
 		</div>
 		<div class="card" role="status" hidden>
 			<div>{Object.entries(cards).map(([id, [name, line]]) => <div data-card={id} hidden><h2>{name}</h2><p>{line}</p></div>)}</div>

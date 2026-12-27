@@ -131,6 +131,7 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 		if (!back) { if (id !== here) trail.push({ id: here, side: world.side, rise: world.rise, zoom: world.zoom }); trail = id === "all" ? [] : trail.filter((t) => t.id !== id && VIEWS[t.id]!.wide * t.zoom > VIEWS[id]!.wide * 1.15); }
 		here = id; world.side = at.side; world.rise = at.rise; world.zoom = at.zoom; world.face(); world.visit(id); world.workspace(id === "csrs" ? 2 : id === "speaker" ? 3 : 1);
 		for (const p of parts) p.classList.toggle("here", p.dataset.stop === id);
+		for (const b of all(".dock button")) if (b.dataset.go === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
 	};
 	/** One step back, to exactly where you were. */
 	const out = () => { if (world.focus) return near(null); const last = trail.pop(); if (last) go(last.id, last, true); else go("all"); };
