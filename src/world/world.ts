@@ -38,7 +38,7 @@ export const VIEWS: Record<string, View> = {
 /** The things worth walking up to, where the size of the thing is not enough to know from where. */
 const CLOSE: Record<string, Partial<Omit<View, "at">>> = {
 	starship: { high: 135, turn: -16, tilt: 3 }, caravel: { high: 21, wide: 30, turn: 14, tilt: 12 }, tesla: { high: 3.4, wide: 6.6, turn: 26, tilt: 11 }, mask: { high: 3, turn: 8, tilt: 3 }, dish: { high: 2.6, turn: 38, tilt: 6 },
-	ski: { high: 3, turn: -42, tilt: 5 }, printer: { high: 1.15, turn: -8, tilt: 10 }, tower: { high: 0.85, turn: 22, tilt: 12 }, earphones: { high: 0.24, wide: 0.34, turn: -6, tilt: 32 }, omarchy: { high: 0.8, wide: 1.2, turn: 5, tilt: 4 }, diploma: { high: 0.7, turn: 6, tilt: 2 }, orrery: { high: 0.9, turn: -12, tilt: 4 }, chair: { high: 1.9, turn: 14, tilt: 8 }, meo: { high: 3, turn: 12, tilt: 6 }, surf: { high: 4, turn: 14, tilt: 6 },
+	ski: { high: 3, turn: -42, tilt: 5 }, printer: { high: 1.15, turn: -8, tilt: 10 }, earphones: { high: 0.24, wide: 0.34, turn: -6, tilt: 32 }, omarchy: { high: 0.8, wide: 1.2, turn: 5, tilt: 4 }, diploma: { high: 0.7, turn: 6, tilt: 2 }, orrery: { high: 0.9, turn: -12, tilt: 4 }, chair: { high: 1.9, turn: 14, tilt: 8 }, meo: { high: 3, turn: 12, tilt: 6 }, surf: { high: 4, turn: 14, tilt: 6 },
 };
 /** How far along the road the camera goes with a car, in metres from the house. */
 const ROAD = 26;
@@ -265,7 +265,7 @@ export class World {
 
 	private house() {
 		const z = 3.32; this.zone("house", "Pick up the phone", [-3.13, 2.95, z + 0.74, -2.97, 3.1, z + 0.96]);
-		this.zone("omarchy", "Omarchy", [-4.38, 3.36, z + 0.88, -3.64, 3.5, z + 1.36]); this.zone("csrs", "csrs", [-3.52, 3.2, z + 0.84, -3.14, 3.4, z + 1.5]); this.zone("gadgets", "Small inventions", [-2.99, 3.33, z + 0.75, -2.73, 3.45, z + 0.87]); this.zone("tower", "The computer", [-5.04, 3.18, z + 0.75, -4.8, 3.66, z + 1.24]); this.acts.set("tower", () => {});
+		this.zone("omarchy", "Omarchy", [-4.38, 3.36, z + 0.88, -3.64, 3.5, z + 1.36]); this.zone("csrs", "csrs", [-3.52, 3.2, z + 0.84, -3.14, 3.4, z + 1.5]); this.zone("gadgets", "Small inventions", [-2.99, 3.33, z + 0.75, -2.73, 3.45, z + 0.87]);
 		this.zone("earphones", "Earphones, going wireless", [-2.87, 3.06, z + 0.755, -2.62, 3.2, z + 0.79]); this.zone("rack", "The homelab", [0.6, 2.7, z, 3.7, 3.8, z + 1.98]); this.zone("printer", "The 3D printer", [4.45, 3.05, z + 0.85, 5.05, 3.65, z + 1.55]);
 		this.zone("ski", "", [7.5, 0.85, z, 7.95, 1.6, z + 2.2]); this.zone("chair", "", [-3.8, 1.55, z, -3.1, 2.25, z + 1.2]); this.zone("media", "media-poc", [0.7, 3.0, 0.2, 4, 3.8, 1.95]); this.zone("diploma", "Computer science, Ciências, Lisbon", [-2.3, 3.7, z + 2.28, -1.82, 3.84, z + 2.64]); this.zone("orrery", "Coursework: a solar system", [-0.6, 2.7, z + 2.1, -0.09, 3.2, z + 2.45]);
 		for (const [id, name, box] of [["office", "Office light", [-4.5, -0.9, 5.1, -3.9, -0.3, 5.6]], ["workshop", "Homelab light", [3.9, -0.7, 5.2, 4.5, -0.1, 5.7]], ["kitchen", "Kitchen light", [-5.5, -1.2, 1.8, -3.1, -0.6, 2.3]], ["living", "Living room light", [3.6, -0.8, 1.95, 4.4, 0, 2.75]]] as const) { this.zone(`lamp-${id}`, name, [...box]); this.acts.set(`lamp-${id}`, () => this.lamp(id)); }
@@ -299,7 +299,7 @@ export class World {
 	outside(w: Partial<Weather>) { this.sky.want = { rain: 0, fog: 0, cloud: 0, storm: false, ...w }; }
 	act(id: string, part = 0) { this.acts.get(id)?.(part); }
 	/** Somebody walks in, and the light comes on, unless they have been at the switches themselves. */
-	visit(stop: string) { const room = ({ rack: "workshop", csrs: "office", speaker: "office", gadgets: "office", media: "living", printer: "workshop", earphones: "office", tower: "office", omarchy: "office", diploma: "office", orrery: "office", chair: "office", mask: "garage", office: "office", workshop: "workshop", kitchen: "kitchen", living: "living" } as Record<string, Room>)[stop]; if (room && !this.touched && !this.rooms[room].on) { this.rooms[room].on = true; this.refresh(); } }
+	visit(stop: string) { const room = ({ rack: "workshop", csrs: "office", speaker: "office", gadgets: "office", media: "living", printer: "workshop", earphones: "office", omarchy: "office", diploma: "office", orrery: "office", chair: "office", mask: "garage", office: "office", workshop: "workshop", kitchen: "kitchen", living: "living" } as Record<string, Room>)[stop]; if (room && !this.touched && !this.rooms[room].on) { this.rooms[room].on = true; this.refresh(); } }
 	private touched = false;
 	/** Which of its two desktops the big screen shows. */
 	workspace(n: number) { if (desk.space !== n) { desk.space = n; this.panels.get("desk")?.draw(this.clock, true); } }

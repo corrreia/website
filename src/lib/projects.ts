@@ -37,7 +37,6 @@ export const others: { label: string; about: string; links: Link[] }[] = [
 /** What a thing says when you walk up to it. The ones that are missing here keep quiet on purpose. */
 export const cards: Record<string, [string, string]> = {
 	printer: ["The 3D printer", "It’s printing the house."],
-	tower: ["The computer", "No RGB."],
 	earphones: ["Earphones, going wireless", "Cheap wired ones, a small battery box, and a 2.4 GHz stick in the computer. Still building it."],
 	omarchy: ["Omarchy", "Click the screen for the next theme."],
 	diploma: ["Computer science", "Ciências, Lisbon."],
