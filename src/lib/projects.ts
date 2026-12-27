@@ -21,7 +21,7 @@ export const stops: Stop[] = [
 	{ id: "house", name: "Home automation", icon: "home", about: "The phone on the desk runs the house. Try it.", links: [{ label: "Garage door converter", icon: "github", href: "https://github.com/Koenkk/zigbee-herdsman-converters" }, { label: "Gate fix", icon: "github", href: "https://github.com/IceBotYT/nice-go" }] },
 	{ id: "backup", name: "Backups to R2", icon: "upload", about: "I wrote this one, and it ships with Home Assistant.", links: [{ label: "Documentation", icon: "docs", href: "https://www.home-assistant.io/integrations/cloudflare_r2/" }], action: "Back up the house" },
 	{ id: "rack", name: "The homelab", icon: "rack", about: "Proxmox, UniFi, and one command line for 22 services.", links: [repo("hl-cli", "hl-cli"), repo("homelab-agent", "homelab-agent", "agent"), repo("dev-mcp", "dev-mcp", "devmcp"), { label: "Fibre stick firmware", icon: "github", href: "https://github.com/AndreZiviani/odi-oss" }] },
-	{ id: "csrs", name: "csrs", icon: "aim", about: "Counter-Strike 2 plugins in Rust. Save the file and it reloads mid-match.", links: [repo("csrs"), repo("SMCSCC", "For CS:GO")], action: "Save the plugin" },
+	{ id: "csrs", name: "csrs", icon: "aim", about: "Counter-Strike 2 plugins in Rust. Save the file and it reloads mid-match.", links: [repo("csrs")], action: "Save the plugin" },
 	{ id: "speaker", name: "Speaker Mode", icon: "speaker", about: "Omarchy becomes a Bluetooth speaker for your phone.", links: [repo("omarchy-speaker-mode")], action: "Play something" },
 	{ id: "gadgets", name: "Small inventions", icon: "display", about: "Old till displays, in a case I designed and printed.", links: [repo("omarchy-vfd", "Case and plugin")], action: "Next film" },
 	{ id: "media", name: "media-poc", icon: "media", about: "A media server I’m writing in Rust. Films, series, music, live TV.", links: [], action: "Watch something" },
@@ -30,9 +30,7 @@ export const stops: Stop[] = [
 
 /** What does not stand in the model. */
 export const others: { label: string; about: string; links: Link[] }[] = [
-	{ label: "Other people’s projects", about: "Small fixes, merged", links: [{ label: "Cloudflare OS", href: "https://github.com/cloudflare/cloudflare-os" }, { label: "nice-go", href: "https://github.com/IceBotYT/nice-go" }] },
-	{ label: "workerd", about: "Still open", links: [{ label: "Retrying calls to Durable Objects", href: "https://github.com/cloudflare/workerd/pull/9069" }] },
-	{ label: "work", about: "A company VPN, Windows and Linux in containers", links: [repo("work")] },
+	{ label: "Other people’s projects", about: "Small fixes", links: [{ label: "Cloudflare OS", href: "https://github.com/cloudflare/cloudflare-os" }, { label: "nice-go", href: "https://github.com/IceBotYT/nice-go" }, { label: "workerd", href: "https://github.com/cloudflare/workerd/pull/9069" }] },
 	{ label: "Coursework", about: "Computer science at Ciências, Lisbon", links: [repo("Tintolmarket", "Tintolmarket"), repo("democracia2", "democracia2"), repo("ProjetoCG", "Solar system"), repo("MagnaEats_pt2", "MagnaEats"), repo("SD", "File server"), repo("MigrantMatcher", "MigrantMatcher")] },
 ];
 
