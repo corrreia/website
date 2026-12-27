@@ -148,7 +148,9 @@ export class World {
 		let hurry = 0; this.acts.set("tesla", () => { hurry = 4; });
 		[[-6, 1, 5.4], [13, -1, 6.6]].forEach(([from, way, pace], i) => {
 			const car = this.model.node(`car${i}`); let x = from as number;
-			this.moving.push((_, dt) => { x += (way as number) * (pace as number) * (1 + Math.min(1, hurry) * 3.5) * dt; if (Math.abs(x) > 118) x = -118 * (way as number); car.position.x = (x - (from as number)) * (way as number); });
+			// They roll: as far round as the road has gone by under them.
+			const wheels = [0, 1, 2, 3].map((k) => this.model.node(`car${i}w${k}`)), radius = i ? 0.335 : 0.36; for (const w of wheels) car.attach(w.parent!);
+			this.moving.push((_, dt) => { const gone = (pace as number) * (1 + Math.min(1, hurry) * 3.5) * dt; x += (way as number) * gone; for (const w of wheels) w.rotation.y = (w.rotation.y + gone / radius) % (2 * Math.PI); if (Math.abs(x) > 118) x = -118 * (way as number); car.position.x = (x - (from as number)) * (way as number); });
 			this.zone("tesla", "", [-2.4, -1, 0, 2.4, 1, 1.6], `car${i}`);
 		});
 		this.moving.push((_, dt) => { hurry = Math.max(0, hurry - dt); });
