@@ -10,14 +10,15 @@ repository. In the browser, `src/world/` draws it with three.js:
 - `town.ts` loads the model. Its light is worked out beforehand for the day, the sunset, the moon and each lamp
   separately, so a lamp can change colour or go out at no cost.
 - `sea.ts` is the water, with today's waves from open-data.pt.
-- `world.ts` knows where things are and what they do. `VIEWS` holds the stops of the tour.
+- `world.ts` knows where things are and what they do. `VIEWS` holds the places
+  you can stand, and how far you can drag from each.
 - `cloud.ts` is the cloud behind the name. It takes the colour of the hour.
 - `weather.ts` makes it rain, thunder or go foggy when it does in Lisbon. In development,
   try `world.outside({ rain: 1, cloud: 1, fog: .2, storm: true })` in the console.
 - `walls.ts` keeps the camera out of walls.
 - `screens.ts` draws the monitors, the TV and the phone.
-- `tour.ts` ties all of it to the page. The page only says which stop you are at; the camera
-  flies there by itself (`look` in `world.ts`), so nothing hangs halfway between two stops.
+- `tour.ts` ties all of it to the page. Nothing scrolls: you drag the place around, the wheel or two fingers bring it
+  closer, a click takes you to a thing, and the camera flies there by itself (`look` in `world.ts`). The list is a sheet over the house.
 
 To add a project, add it to `src/lib/projects.ts` and give it a view with the same id in `VIEWS`.
 

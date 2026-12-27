@@ -12,27 +12,33 @@ import { Sky, weather, type Weather } from "./weather";
 import { LAMPS, Model, spot, type Lamp, type Uniforms } from "./town";
 
 /** Where to stand. In metres: x to the right, y away from the viewer, z up. `turn` is to the right of the front. */
-/** `walk` is how far to the left and to the right you may wander. */
-export interface View { at: [number, number, number]; high: number; wide: number; turn: number; tilt: number; walk?: [number, number] }
+/** `walk` is how far to the left and to the right you may drag it, `rise` how far down and up. */
+export interface View { at: [number, number, number]; high: number; wide: number; turn: number; tilt: number; walk?: [number, number]; rise?: [number, number] }
+/** Inside, you can drag from one end of the house to the other. */
+const INSIDE = { walk: [-7.4, 7.4] as [number, number], rise: [0.7, 5.7] as [number, number] };
 export const VIEWS: Record<string, View> = {
-	all: { at: [-1.5, 3.2, 3.5], high: 42.5, wide: 77, turn: 11.5, tilt: 5 },
-	small: { at: [-3, 0, 3], high: 30, wide: 27, turn: 14, tilt: 8 },
+	all: { at: [-1.5, 3.2, 3.5], high: 42.5, wide: 77, turn: 11.5, tilt: 5, walk: [-46, 44], rise: [0, 24] },
+	small: { at: [-3, 0, 3], high: 30, wide: 27, turn: 14, tilt: 8, walk: [-52, 50], rise: [0, 16] },
 	opendata: { at: [-46, 60, 5], high: 44, wide: 66, turn: 6, tilt: 4 },
 	celeiro: { at: [-20.6, 2, 2.5], high: 8.4, wide: 11, turn: 14, tilt: 9 },
 	backup: { at: [12.5, 3, 15], high: 19, wide: 21, turn: 14, tilt: 1 },
+	office: { at: [-4.1, 2.2, 4.6], high: 3.4, wide: 7.6, turn: 5, tilt: 5, ...INSIDE },
+	workshop: { at: [4.1, 2.2, 4.6], high: 3.4, wide: 7.6, turn: 5, tilt: 5, ...INSIDE },
+	kitchen: { at: [-4.1, 2.2, 1.5], high: 3.3, wide: 7.6, turn: 5, tilt: 5, ...INSIDE },
+	living: { at: [4.1, 2.2, 1.5], high: 3.3, wide: 7.6, turn: 5, tilt: 5, ...INSIDE },
 	house: { at: [-3, 0, 3.6], high: 12.6, wide: 22, turn: 9, tilt: 7, walk: [-13, 12] },
-	rack: { at: [2.15, 3, 4.42], high: 2.6, wide: 3.7, turn: 10, tilt: 6, walk: [1.6, 6.6] },
+	rack: { at: [2.15, 3, 4.42], high: 2.6, wide: 3.7, turn: 10, tilt: 6, ...INSIDE },
 	omarchy: { at: [-3.98, 3.3, 4.42], high: 1.1, wide: 1.9, turn: 6, tilt: 8 },
-	speaker: { at: [-3.9, 3.4, 4.45], high: 0.62, wide: 0.86, turn: 3, tilt: 3, walk: [-5, -2.7] },
-	csrs: { at: [-3.88, 3.4, 4.45], high: 0.66, wide: 0.92, turn: -4, tilt: 4, walk: [-5, -2.7] },
-	gadgets: { at: [-2.88, 3.35, 4.14], high: 0.27, wide: 0.36, turn: -9, tilt: 12, walk: [-5, -2.6] },
-	media: { at: [2.4, 2.4, 1.3], high: 2.3, wide: 3.5, turn: 5, tilt: 5, walk: [1.2, 6.6] },
+	speaker: { at: [-3.9, 3.4, 4.45], high: 0.62, wide: 0.86, turn: 3, tilt: 3, ...INSIDE },
+	csrs: { at: [-3.88, 3.4, 4.45], high: 0.66, wide: 0.92, turn: -4, tilt: 4, ...INSIDE },
+	gadgets: { at: [-2.88, 3.35, 4.14], high: 0.27, wide: 0.36, turn: -9, tilt: 12, ...INSIDE },
+	media: { at: [2.4, 2.4, 1.3], high: 2.3, wide: 3.5, turn: 5, tilt: 5, ...INSIDE },
 	crm: { at: [18.4, -3, 1.9], high: 5.2, wide: 7.6, turn: -9, tilt: 7 },
 };
 /** The things worth walking up to, where the size of the thing is not enough to know from where. */
 const CLOSE: Record<string, Partial<Omit<View, "at">>> = {
-	starship: { high: 135, turn: 4, tilt: 3 }, caravel: { high: 21, wide: 30, turn: 14, tilt: 12 }, tesla: { high: 3.4, wide: 6.6, turn: 26, tilt: 11 }, mask: { high: 3, turn: 8, tilt: 3 }, dish: { high: 2.6, turn: 38, tilt: 6 },
-	ski: { turn: 12, tilt: 4 }, printer: { high: 1.15, turn: -8, tilt: 10 }, north: { high: 0.85, turn: 22, tilt: 12 }, earphones: { high: 0.24, wide: 0.34, turn: -6, tilt: 32 }, omarchy: { high: 0.8, wide: 1.2, turn: 5, tilt: 4 }, diploma: { high: 0.7, turn: 6, tilt: 2 }, orrery: { high: 0.9, turn: 8, tilt: 6 }, chair: { high: 1.9, turn: 14, tilt: 8 }, meo: { high: 3, turn: 12, tilt: 6 }, surf: { high: 4, turn: 14, tilt: 6 },
+	starship: { high: 135, turn: -16, tilt: 3 }, caravel: { high: 21, wide: 30, turn: 14, tilt: 12 }, tesla: { high: 3.4, wide: 6.6, turn: 26, tilt: 11 }, mask: { high: 3, turn: 8, tilt: 3 }, dish: { high: 2.6, turn: 38, tilt: 6 },
+	ski: { turn: 12, tilt: 4 }, printer: { high: 1.15, turn: -8, tilt: 10 }, tower: { high: 0.85, turn: 22, tilt: 12 }, earphones: { high: 0.24, wide: 0.34, turn: -6, tilt: 32 }, omarchy: { high: 0.8, wide: 1.2, turn: 5, tilt: 4 }, diploma: { high: 0.7, turn: 6, tilt: 2 }, orrery: { high: 0.9, turn: 8, tilt: 6 }, chair: { high: 1.9, turn: 14, tilt: 8 }, meo: { high: 3, turn: 12, tilt: 6 }, surf: { high: 4, turn: 14, tilt: 6 },
 };
 /** How far along the road the camera goes with a car, in metres from the house. */
 const ROAD = 26;
@@ -43,6 +49,8 @@ export const ROOMS: { id: Room; name: string }[] = [
 	{ id: "office", name: "Office" }, { id: "workshop", name: "Homelab" }, { id: "kitchen", name: "Kitchen" }, { id: "living", name: "Living room" }, { id: "garage", name: "Garage" }, { id: "street", name: "Outside" }, { id: "barn", name: "Barn" },
 ];
 export const SHADES = ["#ffb765", "#ffe9cf", "#5aa9ff", "#a06bff", "#ff4f7b", "#3ddc97"];
+/** The rooms you can walk into by clicking anywhere in them. */
+const INTO: [Room, string, Box3][] = ([["office", "Office", [-8.2, -4, 3.2, 0, 4.4, 6.3]], ["workshop", "Homelab", [0, -4, 3.2, 8.2, 4.4, 6.3]], ["kitchen", "Kitchen", [-8.2, -4, 0, 0, 4.4, 3.1]], ["living", "Living room", [0, -4, 0, 8.2, 4.4, 3.1]]] as const).map(([id, name, b]) => [id, name, new Box3(new Vector3(b[0], b[1], b[2]), new Vector3(b[3], b[4], b[5]))]);
 const POWER: Record<Room, number> = { office: 3.4, workshop: 3.4, kitchen: 3.4, living: 3.2, garage: 1.5, street: 1.9, barn: 2.2 };
 
 export interface Found { id: string; label: string; part: number; secret: boolean }
@@ -170,31 +178,43 @@ export class World {
 	private confetti = 0;
 	private carnival() { this.confetti = 16; this.snow = 0; for (const { id } of ROOMS) this.rooms[id].on = true; this.party = true; music.on = 16; this.refresh(); }
 
-	/** A whole flight in a minute: up, and both halves come back to the tower. */
+	/**
+	 * A whole flight in a minute, the way Flight 16 went: up, and the tower catches both halves. The arms wait wide open, close under
+	 * the fins high up the tower, and carry the booster down to the mount. Then they go back up for the ship, and put it on top.
+	 */
 	private starship() {
-		const booster = this.model.node("booster"), ship = this.model.node("ship"), arms = this.model.node("arms"); let t = -1;
+		const booster = this.model.node("booster"), ship = this.model.node("ship"), arms = this.model.node("arms"), sides = [this.model.node("arm0"), this.model.node("arm1")]; let t = -1;
+		// How far the arms ride from where they hold the ship: to catch the booster, to set it down, and to catch the ship.
+		const CATCH = 2.3, DOWN = -26.85, AGAIN = 4.7, between = (from: number, to: number) => ease((t - from) / (to - from));
+		const hold = () => {
+			const lift = t < 0 ? 0 : CATCH * between(4, 9) + (DOWN - CATCH) * between(28.4, 33) + (AGAIN - DOWN) * between(34.2, 39) - AGAIN * between(49, 51.5);
+			const wide = t < 0 ? 0 : between(0.2, 1.8) - between(25.3, 26.9) + between(33.2, 34.6) - between(46.3, 47.9);
+			arms.position.z = lift; sides.forEach((side, i) => { side.position.z = lift; side.rotation.z = (i ? -1 : 1) * 0.46 * wide; }); return lift;
+		};
 		const flame = (r: number, long: number) => {
 			const g = new CylinderGeometry(r, r * 0.25, long, 28, 24, true); g.rotateX(Math.PI / 2); g.translate(0, 0, -long / 2);
 			const m = new Mesh(g, new ShaderMaterial({ uniforms: { uPower: { value: 0 }, uT: this.u.uClock!, uL: { value: long } }, transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
 				vertexShader: `uniform float uL, uPower, uT; varying float vK; varying vec3 vN, vV; void main() { vK = -position.z / uL; vec3 p = position; p.z *= .35 + .65 * uPower; p.xy *= 1. + .5 * vK + .12 * sin(vK * 34. - uT * 40.); vec4 q = modelViewMatrix * vec4(p, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-q.xyz); gl_Position = projectionMatrix * q; }`,
-				fragmentShader: `uniform float uPower; varying float vK; varying vec3 vN, vV; void main() { float f = pow(abs(dot(normalize(vN), vV)), 1.6); vec3 c = mix(vec3(6., 3.6, 1.9), vec3(3.2, .85, .2), smoothstep(0., .7, vK)); gl_FragColor = vec4(c * f * uPower * pow(1. - vK, 1.3), 1.); }` }));
+				fragmentShader: `uniform float uPower; varying float vK; varying vec3 vN, vV; void main() { float f = pow(abs(dot(normalize(vN), vV)), 1.6); vec3 c = mix(vec3(6., 3.6, 1.9), vec3(3.2, .85, .2), smoothstep(0., .7, vK)); gl_FragColor = vec4(c * f * uPower * pow(max(0., 1. - vK), 1.3), 1.); }` }));
 			m.frustumCulled = false; m.renderOrder = 4; m.visible = false; return m;
 		};
 		const main = flame(2.5, 52), small = flame(2.1, 34); booster.add(main); ship.add(small);
 		this.zone("starship", "", [-7, -7, -14, 7, 7, 78], "booster"); this.acts.set("starship", () => { if (t < 0) t = 0; });
+		this.flight = (at) => (at === undefined ? t : (t = at));
 		const smoke = this.smoke, pad = this.model.town.where.booster!, foot = spot(pad[0]![3]!, pad[1]![3]!, pad[2]![3]! - 10);
 		this.moving.push((_, dt) => {
-			if (t < 0) { this.follow = this.climb = 0; return; } t += dt;
-			const up = Math.max(0, t - 2), rise = 0.5 * 5.2 * up * up, back = Math.min(1, Math.max(0, (t - 15) / 12)), home = Math.min(1, Math.max(0, (t - 31) / 12));
+			if (t < 0) { this.follow = this.climb = 0; return; } t += dt; const lift = hold();
+			const up = Math.max(0, t - 2), rise = 0.5 * 5.2 * up * up, back = Math.min(1, Math.max(0, (t - 15) / 12)), home = Math.min(1, Math.max(0, (t - 36) / 12));
 			const fall = (k: number) => 420 * Math.pow(1 - k, 2.1), power = (k: number) => (k > 0.36 && k < 1 ? Math.min(1, (k - 0.36) * 7) * Math.min(1, (1 - k) * 26) : 0), drift = (k: number) => Math.pow(1 - k, 2.4);
-			const b = t < 15 ? Math.min(rise, 460) : fall(back), s = t < 31 ? (t < 15 ? Math.min(rise, 460) : 900) : fall(home);
-			booster.position.set(t < 15 ? 0 : -60 * drift(back), 0, b); booster.rotation.y = t < 15 ? 0 : -0.35 * drift(back); ship.position.set(t < 15 ? 0 : 70 * drift(home), 0, s); ship.rotation.y = t < 31 ? 0 : 0.3 * drift(home);
-			const p = t < 15 ? Math.min(1, t / 1.3) : power(back); main.visible = p > 0; main.material.uniforms.uPower!.value = p * (0.92 + 0.08 * Math.sin(t * 60)); small.visible = t > 31 && power(home) > 0; small.material.uniforms.uPower!.value = power(home);
-			const m = smoke.material.uniforms, puff = t < 15 ? t : t < 31 ? t - 25.6 : 99; smoke.visible = puff > 0 && puff < 12; m.uT!.value = puff; m.uFade!.value = Math.max(0, Math.min(1, puff * 1.5) * (1 - puff / 12)) * (t < 15 ? 0.75 : 0.45); (m.uFrom!.value as Vector3).copy(foot);
-			const open = (t < 15 ? Math.min(1, t) : 1 - back) * 0.0; arms.position.x = open;
-			const h = t < 15 ? rise : t < 28 ? b : t < 31 ? 0 : s; this.follow = Math.min(13, (Math.atan(h / 700) * 180) / Math.PI * 0.85); this.climb = Math.min(52, (Math.atan(Math.max(0, h - 12) / 320) * 180) / Math.PI); if (t > 44) { t = -1; booster.position.set(0, 0, 0); ship.position.set(0, 0, 0); booster.rotation.y = ship.rotation.y = 0; }
+			const b = t < 15 ? Math.min(rise, 460) : t < 33.1 ? fall(back) + (t < 27 ? CATCH : lift) - DOWN : 0, s = t < 36 ? (t < 15 ? Math.min(rise, 460) : 900) : fall(home) + (t < 48 ? AGAIN : lift);
+			booster.position.set(t < 15 ? 0 : -60 * drift(back), 0, b); booster.rotation.y = t < 15 ? 0 : -0.35 * drift(back); ship.position.set(t < 15 ? 0 : -56 * drift(home), 0, s); ship.rotation.y = t < 36 ? 0 : -0.3 * drift(home);
+			const p = t < 15 ? Math.min(1, t / 1.3) : power(back); main.visible = p > 0; main.material.uniforms.uPower!.value = p * (0.92 + 0.08 * Math.sin(t * 60)); small.visible = t > 36 && power(home) > 0; small.material.uniforms.uPower!.value = power(home);
+			const m = smoke.material.uniforms, puff = t < 15 ? t : t < 36 ? t - 24.8 : 99; smoke.visible = puff > 0 && puff < 12; m.uT!.value = puff; m.uFade!.value = Math.max(0, Math.min(1, puff * 1.5) * (1 - puff / 12)) * (t < 15 ? 0.75 : 0.3); (m.uFrom!.value as Vector3).copy(foot);
+			const h = t < 15 ? rise : t < 33.1 ? b : t < 36 ? 0 : s; this.follow = Math.min(13, (Math.atan(h / 700) * 180) / Math.PI * 0.85); this.climb = Math.min(52, (Math.atan(Math.max(0, h - 12) / 320) * 180) / Math.PI); if (t > 52) { t = -1; hold(); booster.position.set(0, 0, 0); ship.position.set(0, 0, 0); booster.rotation.y = ship.rotation.y = 0; }
 		});
 	}
+	/** For trying it out: how far into the flight it is. */
+	flight: (seconds?: number) => number = () => -1;
 	private follow = 0; private lift = 0;
 
 	private garageAndBall() {
@@ -243,7 +263,7 @@ export class World {
 
 	private house() {
 		const z = 3.32; this.zone("house", "Pick up the phone", [-3.13, 2.95, z + 0.74, -2.97, 3.1, z + 0.96]);
-		this.zone("omarchy", "Omarchy", [-4.38, 3.36, z + 0.88, -3.64, 3.5, z + 1.36]); this.zone("csrs", "csrs", [-3.52, 3.2, z + 0.84, -3.14, 3.4, z + 1.5]); this.zone("gadgets", "Small inventions", [-2.99, 3.33, z + 0.75, -2.73, 3.45, z + 0.87]); this.zone("north", "The computer", [-5.04, 3.18, z + 0.75, -4.8, 3.66, z + 1.24]); this.acts.set("north", () => {});
+		this.zone("omarchy", "Omarchy", [-4.38, 3.36, z + 0.88, -3.64, 3.5, z + 1.36]); this.zone("csrs", "csrs", [-3.52, 3.2, z + 0.84, -3.14, 3.4, z + 1.5]); this.zone("gadgets", "Small inventions", [-2.99, 3.33, z + 0.75, -2.73, 3.45, z + 0.87]); this.zone("tower", "The computer", [-5.04, 3.18, z + 0.75, -4.8, 3.66, z + 1.24]); this.acts.set("tower", () => {});
 		this.zone("earphones", "Earphones, going wireless", [-2.87, 3.06, z + 0.755, -2.62, 3.2, z + 0.79]); this.zone("rack", "The homelab", [0.6, 2.7, z, 3.7, 3.8, z + 1.98]); this.zone("printer", "The 3D printer", [4.45, 3.05, z + 0.85, 5.05, 3.65, z + 1.55]);
 		this.zone("ski", "", [7.5, 0.85, z, 7.95, 1.6, z + 2.2]); this.zone("chair", "", [-3.8, 1.55, z, -3.1, 2.25, z + 1.2]); this.zone("media", "media-poc", [0.7, 3.0, 0.2, 4, 3.8, 1.95]); this.zone("diploma", "Computer science, Ciências, Lisbon", [-2.3, 3.7, z + 2.28, -1.82, 3.84, z + 2.64]); this.zone("orrery", "Coursework: a solar system", [-0.8, 2.7, z + 2.1, -0.3, 3.2, z + 2.45]);
 		for (const [id, name, box] of [["office", "Office light", [-4.5, -0.9, 5.1, -3.9, -0.3, 5.6]], ["workshop", "Homelab light", [3.9, -0.7, 5.2, 4.5, -0.1, 5.7]], ["kitchen", "Kitchen light", [-5.5, -1.2, 1.8, -3.1, -0.6, 2.3]], ["living", "Living room light", [3.6, -0.8, 1.95, 4.4, 0, 2.75]]] as const) { this.zone(`lamp-${id}`, name, [...box]); this.acts.set(`lamp-${id}`, () => this.lamp(id)); }
@@ -277,32 +297,57 @@ export class World {
 	outside(w: Partial<Weather>) { this.sky.want = { rain: 0, fog: 0, cloud: 0, storm: false, ...w }; }
 	act(id: string, part = 0) { this.acts.get(id)?.(part); }
 	/** Somebody walks in, and the light comes on, unless they have been at the switches themselves. */
-	visit(stop: string) { const room = ({ rack: "workshop", csrs: "office", speaker: "office", gadgets: "office", media: "living", printer: "workshop", earphones: "office", north: "office", omarchy: "office", diploma: "office", orrery: "office", chair: "office", mask: "garage" } as Record<string, Room>)[stop]; if (room && !this.touched && !this.rooms[room].on) { this.rooms[room].on = true; this.refresh(); } }
+	visit(stop: string) { const room = ({ rack: "workshop", csrs: "office", speaker: "office", gadgets: "office", media: "living", printer: "workshop", earphones: "office", tower: "office", omarchy: "office", diploma: "office", orrery: "office", chair: "office", mask: "garage", office: "office", workshop: "workshop", kitchen: "kitchen", living: "living" } as Record<string, Room>)[stop]; if (room && !this.touched && !this.rooms[room].on) { this.rooms[room].on = true; this.refresh(); } }
 	private touched = false;
 	/** Which of its two desktops the big screen shows. */
 	workspace(n: number) { if (desk.space !== n) { desk.space = n; this.panels.get("desk")?.draw(this.clock, true); } }
 	resize(w: number, h: number, ratio: number) {
 		this.size = { w, h }; this.renderer.setPixelRatio(ratio); this.renderer.setSize(w, h, false); this.composer?.setPixelRatio(ratio); this.composer?.setSize(w, h); this.bloom?.setSize((w * ratio) / 2, (h * ratio) / 2); this.sea.resize(w * ratio, h * ratio); this.settled = false;
 	}
-	pick(x: number, y: number): Found | null {
+	/** What is under the pointer. With `rooms`, a room counts too when there is nothing in particular there. */
+	pick(x: number, y: number, rooms = false): Found | null {
 		this.ray.setFromCamera(new Vector2((x / this.size.w) * 2 - 1, 1 - (y / this.size.h) * 2), this.camera);
-		this.aim = null; let best: Zone | null = null, near = Infinity; const local = new Ray(), hit = new Vector3();
+		this.aim = null; let best: Zone | null = null, near = Infinity, deep = 0; const local = new Ray(), hit = new Vector3();
 		for (const z of this.zones) {
 			const frame = z.node ? this.model.node(z.node) : this.model.root; if (!frame.visible) continue;
 			// Something far away is easier to hit than it looks.
 			const wide = frame.getWorldPosition(new Vector3()).distanceTo(this.camera.position) * (z.node ? 0.006 : 0), box = wide > 0.2 ? z.box.clone().expandByScalar(wide) : z.box;
 			local.copy(this.ray.ray).applyMatrix4(frame.matrixWorld.clone().invert()); if (!local.intersectBox(box, hit)) continue;
-			const far = hit.applyMatrix4(frame.matrixWorld).distanceTo(this.camera.position); if (far < near) { near = far; best = z; }
+			const far = hit.applyMatrix4(frame.matrixWorld).distanceTo(this.camera.position); if (far < near) { near = far; best = z; deep = -hit.z; }
 		}
+		// The house hides what is behind it. If there is nothing in particular in a room, it is the room you point at.
+		local.copy(this.ray.ray).applyMatrix4(this.model.root.matrixWorld.clone().invert()); let room: Zone | null = null, first = Infinity;
+		for (const [id, label, box] of INTO) if (local.intersectBox(box, hit)) { const far = hit.distanceTo(local.origin); if (far < first) { first = far; room = { id, label, part: 0, secret: false, box }; } }
+		if (room && (!best || deep > 4.5)) best = rooms ? room : null;
 		return (this.aim = best);
 	}
 
 	// ---------------------------------------------------------------- walking up to something
 	private near: { zone: Zone; view: Partial<View>; since: number; was: Vector3 | null } | null = null;
-	/** Metres to the side of where the page would put you. */
-	side = 0;
+	/** How far you have dragged, in metres: to the right, and up. */
+	side = 0; rise = 0;
+	/** 1 is how the page shows it; smaller is closer. */
+	zoom = 1;
+	private fit = 40; private base = 40; private brisk = 0;
+	/** Closer or further, by a factor, and towards a point on the canvas. Says no when it would go further out than this place goes. */
+	pull(by: number, x: number, y: number) {
+		const all = this.from === VIEWS.all || this.from === VIEWS.small, home = !this.near, was = this.zoom, want = was * by; if (by > 1 && want > (all && home ? 1 : 1.3)) { if (!all || !home) return false; this.zoom = 1; this.side = this.rise = 0; this.brisk = 0.3; return was < 1; }
+		const least = all && home ? Math.min(1, 0.9 / this.base) : 0.35; this.zoom = Math.max(least, want); this.brisk = 0.3;
+		if (!home) return true;
+		// On the way out of the whole place it slides back to the middle; otherwise what is under the pointer stays there.
+		if (by > 1 && all) { const k = Math.log(this.zoom) / Math.log(was); this.side *= k; this.rise *= k; return true; }
+		const metre = this.fit / this.size.h, k = 1 - this.zoom / was; this.side += (x - this.size.w * (0.5 + this.pose.sx)) * metre * k; this.rise -= (y - this.size.h * (0.5 + this.pose.sy)) * metre * k; this.fit = this.base * this.zoom; return true;
+	}
+	private from: View = VIEWS.all!;
+	/** Nobody wants to look at the edge of a floor: end up above it or below it, on the side you were going (`way`, up is positive). */
+	settle(way: number) {
+		if (this.near || (this.from.rise !== INSIDE.rise && (this.pose.high > 6 || Math.abs(this.pose.x) > 8.2))) return;
+		const band = 0.2 + this.pose.high * 0.3, off = this.from.at[2] + this.rise - 3.16; if (Math.abs(off) < band) this.rise += (way || off) > 0 ? band - off : -band - off;
+	}
+	/** Where you had dragged to before you walked up to something. */
+	private kept = { side: 0, rise: 0, zoom: 1 };
 	get focus() { return this.near?.zone.id ?? null; }
-	leave() { this.near = null; this.face(); }
+	leave() { if (!this.near) return; this.near = null; this.side = this.kept.side; this.rise = this.kept.rise; this.zoom = this.kept.zoom; this.face(); }
 	/** How far you have turned away from how the page would show it, in degrees. */
 	private swing = { turn: 0, tilt: 0 };
 	private reach = { turn: 70, down: -14, up: 50 };
@@ -313,7 +358,8 @@ export class World {
 	lost: () => void = () => {};
 	approach(id: string, part = 0) {
 		const zone = this.zones.find((z) => z === this.aim && z.id === id) ?? this.zones.find((z) => z.id === id && z.part === part); if (!zone || this.leaving(zone, -6)) return false;
-		this.near = { zone, view: CLOSE[id] ?? {}, since: 0, was: null }; this.face(); this.side = 0; this.visit(id); return true;
+		if (!this.near) this.kept = { side: this.side, rise: this.rise, zoom: this.zoom };
+		this.near = { zone, view: CLOSE[id] ?? {}, since: 0, was: null }; this.face(); this.side = this.rise = 0; this.zoom = 1; this.visit(id); return true;
 	}
 	/** Whether a car is on its way out, `past` the end of the road you may see. The first drives to the right, the second to the left. */
 	private leaving(zone: World["zones"][number], past: number) { return zone.id === "tesla" && !!zone.node && this.model.node(zone.node).matrixWorld.elements[12]! * (zone.node === "car1" ? -1 : 1) > ROAD + past; }
@@ -339,31 +385,34 @@ export class World {
 	grip = false;
 	/**
 	 * Flies to a view, from wherever it is now. It leaves gently, arrives gently, and can change its mind on the way.
-	 * `aside` moves the subject away from the text, as a share of the canvas. `peek` is how far the page is from the middle of this stop, from -1 to 1.
+	 * `aside` moves the subject away from the text, as a share of the canvas.
 	 */
-	look(to: View, aside: { x: number; y: number }, room: { w: number; h: number }, lean: { x: number; y: number }, dt: number, peek = 0) {
-		const wide = to === VIEWS.all || to === VIEWS.small, home = !this.near;
-		if (this.near) { room = { w: 0.92, h: 0.84 }; aside = { x: 0, y: this.size.w < 800 ? -0.06 : 0 }; to = this.stand(room, dt); peek = 0; }
+	look(to: View, aside: { x: number; y: number }, room: { w: number; h: number }, lean: { x: number; y: number }, dt: number) {
+		const wide = to === VIEWS.all || to === VIEWS.small, home = !this.near; this.from = to;
+		if (this.near) { room = { w: 0.92, h: 0.84 }; aside = { x: 0, y: this.size.w < 800 ? -0.06 : 0 }; to = this.stand(room, dt); }
 		if (home) this.side = Math.min(Math.max(this.side, (to.walk?.[0] ?? to.at[0] - to.wide * 0.4) - to.at[0]), (to.walk?.[1] ?? to.at[0] + to.wide * 0.4) - to.at[0]);
-		const fit = Math.max(to.high / room.h, to.wide / (room.w * (this.size.w / this.size.h))), p = this.pose, v = this.speed;
+		if (home) this.rise = Math.min(Math.max(this.rise, (to.rise?.[0] ?? to.at[2] - to.high * 0.2) - to.at[2]), (to.rise?.[1] ?? to.at[2] + to.high * 0.4) - to.at[2]);
+		this.base = Math.max(to.high / room.h, to.wide / (room.w * (this.size.w / this.size.h))); const fit = this.fit = this.base * this.zoom, p = this.pose, v = this.speed;
 		// Backs away while there is ground to cover, further the longer the way, so you see where you are going.
-		const x = to.at[0] + this.side, far = Math.hypot(x - p.x, to.at[1] - p.y, to.at[2] - p.z), up = this.grip || this.calm ? 0 : Math.log(1 + Math.max(0, far - fit * 0.4) * 0.5 / Math.sqrt(Math.max(0.2, p.high) * fit));
+		const x = to.at[0] + this.side, z = to.at[2] + this.rise, far = Math.hypot(x - p.x, to.at[1] - p.y, z - p.z), up = this.grip || this.calm ? 0 : Math.log(1 + Math.max(0, far - fit * 0.4) * 0.5 / Math.sqrt(Math.max(0.2, p.high) * fit));
 		// Far things run away from a pointer that moves the camera, so the wide views hardly lean.
-		const sway = mix(5, 0.7, Math.min(1, fit / 24)), time = 0.34 + 0.1 * Math.min(4, up);
+		const sway = mix(5, 0.7, Math.min(1, fit / 24)), time = this.brisk > 0 ? 0.15 : 0.34 + 0.1 * Math.min(4, up); this.brisk -= dt;
 		this.reach = home ? (wide || to.high > 15 ? { turn: 34, down: -5, up: 34 } : { turn: 48, down: -8, up: 40 }) : { turn: 70, down: -14, up: 50 }; this.orbit(0, 0);
-		const goal = { x, y: to.at[1], z: to.at[2], high: Math.log(fit) + up - peek * 0.05, turn: to.turn + this.swing.turn + lean.x * sway + peek * 2.2, tilt: Math.min(82, to.tilt + this.swing.tilt) + Math.min(4, up * 2) - lean.y * sway * 0.5, sx: aside.x, sy: aside.y };
+		const goal = { x, y: to.at[1], z, high: Math.log(fit) + up, turn: to.turn + this.swing.turn + lean.x * sway, tilt: Math.min(82, to.tilt + this.swing.tilt) + Math.min(4, up * 2) - lean.y * sway * 0.5, sx: aside.x, sy: aside.y };
 		const fresh = !this.settled || this.calm; p.high = Math.log(p.high);
 		for (const key of Object.keys(goal) as (keyof typeof goal)[]) {
 			if (fresh) { p[key] = goal[key]; v[key] = 0; continue; }
 			// A spring that never swings past where it is going.
-			const w = 2 / (this.grip && ["x", "turn", "tilt"].includes(key) ? 0.07 : key === "high" ? time * 0.9 : time), k = w * dt, e = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k), off = p[key] - goal[key], q = ((v[key] ?? 0) + w * off) * dt;
+			const w = 2 / (this.grip && ["x", "z", "turn", "tilt"].includes(key) ? 0.07 : key === "high" ? time * 0.9 : time), k = w * dt, e = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k), off = p[key] - goal[key], q = ((v[key] ?? 0) + w * off) * dt;
 			v[key] = ((v[key] ?? 0) - w * q) * e; p[key] = goal[key] + (off + q) * e;
 		}
 		p.high = Math.exp(p.high); this.settled = true;
+		// Dragged into the next room? The light comes on there as well.
+		if (home && p.high < 6 && Math.abs(p.x) < 8.2 && p.y > -4 && p.y < 4.4 && p.z < 6.3) this.visit(p.z > 3.16 ? (p.x < 0 ? "office" : "workshop") : p.x < 0 ? "kitchen" : "living");
 		const s = (p.turn * Math.PI) / 180, e = (Math.max(2, p.tilt) * Math.PI) / 180, d = p.high / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
 		const eye = guard(new Vector3(p.x + Math.sin(s) * Math.cos(e) * d, p.y - Math.cos(s) * Math.cos(e) * d, p.z + Math.sin(e) * d), new Vector3(p.x, p.y, p.z)); if (fresh) this.eye.copy(eye); else stroll(this.eye, eye, dt); eye.copy(this.eye);
 		this.camera.position.copy(spot(eye.x, eye.y, eye.z)); this.camera.lookAt(spot(p.x, p.y, p.z));
-		const watching = this.near?.zone.id === "starship"; this.lift = toward(this.lift, this.calm ? 0 : watching ? this.climb : home && wide ? this.follow : 0, 2.2, dt); this.camera.rotateX((this.lift * Math.PI) / 180);
+		const watching = this.near?.zone.id === "starship"; this.lift = toward(this.lift, this.calm ? 0 : watching ? this.climb : home && wide && this.zoom > 0.7 ? this.follow : 0, 2.2, dt); this.camera.rotateX((this.lift * Math.PI) / 180);
 		this.camera.near = Math.max(0.02, Math.min(d * 0.06, 2)); this.camera.aspect = this.size.w / this.size.h; this.camera.setViewOffset(this.size.w, this.size.h, -p.sx * this.size.w, -p.sy * this.size.h, this.size.w, this.size.h); this.camera.updateMatrixWorld();
 	}
 	/** Where the camera is, in the model's axes. */

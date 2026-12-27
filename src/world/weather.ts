@@ -56,6 +56,7 @@ export class Sky {
 		const d = this.drops.material.uniforms; d.uAmount!.value = s.x; (d.uAt!.value as Vector3).copy(at); d.uSpan!.value = Math.min(120, Math.max(16, far * 1.15)); this.drops.visible = s.x > 0.01 && !calm;
 		this.since += dt; if (w.storm && !calm && (this.next -= dt) < 0) { this.next = 6 + Math.random() * 9; this.since = 0; this.strike(); }
 		// One soft pulse and an afterglow. Never a flicker.
-		s.z = this.since < 0.07 ? this.since / 0.07 : Math.exp(-(this.since - 0.07) * 4.2); s.z *= 1 - 0.55 * (this.u.uTime3!.value as Vector3).z; // at night less is enough if (s.z < 0.004 || calm) s.z = 0; this.bolt.visible = s.z > 0.08;
+		s.z = this.since < 0.07 ? this.since / 0.07 : Math.exp(-(this.since - 0.07) * 4.2); s.z *= 1 - 0.55 * (this.u.uTime3!.value as Vector3).z; // at night less is enough
+		if (s.z < 0.004 || calm) s.z = 0; this.bolt.visible = s.z > 0.08;
 	}
 }

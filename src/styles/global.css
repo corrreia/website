@@ -57,8 +57,8 @@ h1, h2, h3 { font-stretch: 88%; text-wrap: balance; }
 .top :is(a, button) { pointer-events: auto; }
 
 /* ---------------------------------------------------------------- home */
-.home { --glass: rgb(250 252 253 / 0.93); }
-:root[data-light="night"] .home { --glass: rgb(17 26 54 / 0.92); }
+.home, .top { --glass: rgb(250 252 253 / 0.93); }
+:root[data-light="night"] :is(.home, .top) { --glass: rgb(17 26 54 / 0.92); }
 #model, .poster { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
 #model { opacity: 0; transition: opacity 0.9s; }
 html.live #model { opacity: 1; }
@@ -94,34 +94,43 @@ html.flat :is(.do, .phone), .plate .note:empty { display: none; }
 .links a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; text-decoration: none; }
 .links a:hover { text-decoration: underline; }
 
-/* In the house the page only says where you are. What it says stays in place and changes when the camera does. */
-html.tour .hero { height: 72svh; }
-html.tour .stop { height: 46svh; min-height: 0; }
+/* In the house nothing scrolls: you drag the place itself, and the page only says what you clicked. */
+html.tour { overflow: hidden; overscroll-behavior: none; }
+html.tour :is(body, #main) { height: 100svh; overflow: hidden; touch-action: none; }
+html.tour.live body { cursor: grab; }
+html.tour :is(.hero, .stop) { position: fixed; inset: 0; height: auto; min-height: 0; }
 html.tour .plate { position: fixed; left: var(--gutter); top: 50%; translate: 0 -50%; max-height: calc(100svh - 8.5rem); overflow-y: auto; }
 html.tour .lead { position: fixed; top: 4.6rem; left: var(--gutter); }
 html.tour :is(.plate, .lead) { transition: opacity 0.3s 0.12s, visibility 0s 0.12s; }
-html.tour :is(.stop, .hero):not(.here) :is(.plate, .lead), html.tour.near :is(.plate, .lead), html.tour.listed :is(.plate, .lead) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s, visibility 0s 0.16s; }
+html.tour :is(.stop, .hero):not(.here) :is(.plate, .lead), html.tour:is(.near, .away) :is(.plate, .lead) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s, visibility 0s 0.16s; }
 html.tour:not(.live) :is(.plate, .lead) { transition: none !important; }
 html.tour:not(.live) .hero .lead { opacity: 1; visibility: visible; }
 html.held, html.held * { cursor: grabbing !important; user-select: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.dock { position: fixed; z-index: 3; left: 50%; bottom: 22px; translate: -50% 0; display: flex; padding: 5px; border-radius: 20px; background: var(--glass); transition: opacity 0.2s, visibility 0s; }
-.dock button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 15px; background: none; color: inherit; cursor: pointer; }
-.dock button:hover { background: rgb(128 150 180 / 0.2); }
-.dock button[aria-current] { background: rgb(128 150 180 / 0.34); }
-.dock button::after { content: attr(data-name); position: absolute; bottom: calc(100% + 12px); left: 50%; translate: -50% 0; padding: 0.15rem 0.6rem; background: #0c2030; color: #fff; font-size: 1rem; font-weight: 550; white-space: nowrap; pointer-events: none; opacity: 0; }
-.dock button:is(:hover, :focus-visible)::after { opacity: 1; }
-html:not(.live) .dock, html:is(.near, .listed) .dock { opacity: 0; visibility: hidden; }
+.tools { position: fixed; z-index: 3; left: 50%; bottom: 24px; translate: -50% 0; display: none; padding: 3px; border-radius: 28px; background: var(--glass); }
+html.tour.live:not(.near) .tools { display: flex; }
+/* Close to dark walls, what is written over the picture needs some paper. */
+html.tour.in .top :is(nav, button) { border-radius: 22px; background: var(--glass); }
+html.tour.in .top nav { padding: 0 1rem; margin-left: -1rem; }
+/* The list lies over the house, and scrolls by itself. */
+.shut, .index h3 button { display: none; }
+html.tour .sheet { position: fixed; inset: 0; z-index: 4; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; background: var(--sky); cursor: auto; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+/* No fading before the house is there: the list would flash over it. */
+html.tour:not(.live) .sheet { transition: none; }
+html.tour.listed .sheet { opacity: 1; visibility: visible; transition: opacity 0.2s; }
+html.tour.listed .top { visibility: hidden; }
+html.tour .index { margin-top: 0; padding-top: 5rem; }
+html.tour .shut { position: fixed; z-index: 5; top: 14px; right: calc(var(--gutter) - 8px); display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--glass); color: inherit; cursor: pointer; }
+html.tour.live .index h3 button { display: block; min-height: 44px; padding: 0 0.4rem; border: 0; background: none; color: var(--soft); font: 400 1rem/1 var(--sans); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .card { position: fixed; z-index: 3; left: 50%; bottom: 28px; translate: -50% 0; display: flex; gap: 0.6rem; align-items: center; max-width: min(34rem, calc(100vw - 24px)); padding: 0.7rem 0.7rem 0.7rem 1.4rem; border-radius: 32px; background: var(--glass); }
 .card[hidden] { display: none; }
 .card.quiet { padding: 0; }
 .card h2 { font-size: 1.25rem; font-weight: 620; line-height: 1.2; }
 .card p { font-size: 1.0625rem; line-height: 1.35; }
-.card button, .walk button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-.walk { position: fixed; z-index: 3; right: var(--gutter); bottom: 28px; display: flex; border-radius: 28px; background: var(--glass); }
-.walk[hidden], html:is(.near, .listed) .walk, html:not(.live) .walk { display: none; }
-.walk button:active, .card button:active { translate: 0 1px; }
-#main { touch-action: pan-y; }
+.card button, .tools > * { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.back-one.back-one { display: flex; align-items: center; gap: 0.2rem; width: auto; padding: 0 1.2rem 0 0.7rem; border-radius: 24px; background: var(--ink); color: var(--sheet); font: 550 1.0625rem/1 var(--sans); }
+.tools > [hidden][hidden][hidden] { display: none; }
+.tools > :active, .card button:active { translate: 0 1px; }
 
 /* The phone from the desk. */
 .phone { width: 100%; display: grid; gap: 2px; padding: 0.5rem; border-radius: 26px; background: #0e1624; color: #fff; }
@@ -213,16 +222,11 @@ html:not(.live) .dock, html:is(.near, .listed) .dock { opacity: 0; visibility: h
 	.lead p:first-child { font-size: 1.2rem; }
 	.poster { background-position: 46% center; }
 	.stop { align-content: end; padding: 0 12px; }
-	/* One swipe, one stop. */
-	html.tour { scroll-snap-type: y mandatory; }
-	html.tour :is(.hero, .stop) { height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
-	html.tour .index { margin-top: 0; scroll-snap-align: start; } html.tour .end { scroll-snap-align: end; }
 	html.tour .plate { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; translate: none; margin: 0; }
 	html.tour .hero h1 { position: fixed; top: 4rem; left: var(--gutter); transition: opacity 0.25s; }
-	html.tour .hero:not(.here) h1, html.tour.near .hero h1 { opacity: 0; }
+	html.tour .hero:not(.here) h1, html.tour:is(.near, .away) .hero h1 { opacity: 0; }
 	html.tour:not(.live) .hero h1 { opacity: 1; }
 	html.tour .lead { top: auto; bottom: 14px; left: 12px; right: 12px; max-width: none; }
-	.dock { display: none; }
 	.phone { grid-template-columns: 1fr 1fr; }
 	.phone .scenes { grid-column: 1 / -1; }
 	.phone .room { grid-template-columns: 34px 1fr; }
@@ -233,7 +237,7 @@ html:not(.live) .dock, html:is(.near, .listed) .dock { opacity: 0; visibility: h
 	.plate { width: 100%; padding: 1.1rem 1.1rem 1.2rem; gap: 0.6rem; margin-bottom: 12px; }
 	.plate h2 { font-size: 1.9rem; }
 	.plate p { font-size: 1rem; line-height: 1.4; }
-	.walk { bottom: auto; top: 58px; right: 12px; }
+	.tools { bottom: auto; top: 58px; left: auto; right: 12px; translate: none; }
 	.card { bottom: 14px; }
 	.end, .item { grid-template-columns: 1fr; }
 	.post { padding-top: 5rem; }

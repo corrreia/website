@@ -2,10 +2,13 @@ import { light } from "../lib/light";
 import { live } from "../lib/live";
 import type { Room, View, World } from "./world";
 
-/** Walks the page through the model. Lives as long as the homepage is on screen. */
+/** Lets you drag the model around and click what is in it. Lives as long as the homepage is on screen. */
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const root = document.documentElement;
 const TIME: Record<string, number> = { day: 0, gold: 0.5, night: 1 };
+/** The rooms you can stand in, and which one a thing is in. */
+const ROOMS = new Set(["office", "workshop", "kitchen", "living"]);
+const ROOM: Record<string, string> = { csrs: "office", speaker: "office", gadgets: "office", rack: "workshop", media: "living" };
 const all = <T extends HTMLElement>(what: string) => [...document.querySelectorAll<T>(what)];
 
 async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
@@ -70,7 +73,7 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 
 	// ---------------------------------------------------------------- pointing at things
 	const lean = { x: 0, y: 0 };
-	const free = (event: Event) => !(event.target as Element).closest("a, button, input, .plate, .card, .dock, .index, .end");
+	const free = (event: Event) => !(event.target as Element).closest("a, button, input, .plate, .card, .tools, .sheet");
 	let at = { x: 0, y: 0 }, look = false, over = false;
 	const hover = (label: string | null) => {
 		over = !!label; root.style.cursor = label ? "pointer" : ""; tip.hidden = !label;
@@ -83,53 +86,75 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 		if (!look && over) hover(null);
 	}, { signal: end, passive: true });
 	end.addEventListener("abort", () => { root.style.cursor = ""; });
-	/** The page jumps, the camera flies: straight there, not past everything in between. */
-	const go = (id: string) => { const part = parts.find((p) => p.dataset.stop === id); if (part) scrollTo({ top: id === "all" ? 0 : scrollY + part.getBoundingClientRect().top + part.offsetHeight / 2 - innerHeight / 2, behavior: "instant" }); };
-	const index = document.querySelector<HTMLElement>(".index")!;
-
-	// ---------------------------------------------------------------- walking up to one, and along it
-	const card = document.querySelector<HTMLElement>(".card")!, arrows = document.querySelector<HTMLElement>(".walk")!;
+	// ---------------------------------------------------------------- walking up to one, and back
+	const card = document.querySelector<HTMLElement>(".card")!, back = document.querySelector<HTMLElement>("[data-back]")!, sheet = document.querySelector<HTMLElement>(".sheet")!;
+	let here = "all", listed = false, shut = 0;
 	const near = (id: string | null) => {
 		if (!id) world.leave(); else if (!world.approach(id)) return;
 		root.classList.toggle("near", !!id); card.hidden = !id; card.classList.toggle("quiet", !id || !document.querySelector(`[data-card="${id}"]`));
 		for (const one of all("[data-card]")) one.hidden = one.dataset.card !== id;
 	};
 	world.lost = () => near(null);
-	const step = (way: number) => { if (world.focus) world.orbit(way * 18, 0); else world.side += way * Math.max(0.12, (VIEWS[here]?.wide ?? 4) * 0.3); };
-	/** To the stop before or after this one. After the last one comes the list. */
-	const turn = (way: number) => { const i = parts.findIndex((p) => p.dataset.stop === here) + way; if (i >= parts.length) index.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }); else if (i >= 0) go(parts[i]!.dataset.stop!); };
-	end.addEventListener("abort", () => root.classList.remove("near", "tour"));
-	// Scrolling steps back from something. That one scroll does only that; the page stays where it was.
-	let spent = 0;
+	/** Where you came from, wider and wider. */
+	let trail: { id: string; side: number; rise: number; zoom: number }[] = [];
+	const go = (id: string, at = { side: 0, rise: 0, zoom: 1 }, back = false) => {
+		if (world.focus) near(null);
+		if (!back) { if (id !== here) trail.push({ id: here, side: world.side, rise: world.rise, zoom: world.zoom }); trail = id === "all" ? [] : trail.filter((t) => t.id !== id && VIEWS[t.id]!.wide * t.zoom > VIEWS[id]!.wide * 1.15); }
+		here = id; world.side = at.side; world.rise = at.rise; world.zoom = at.zoom; world.face(); world.visit(id); world.workspace(id === "csrs" ? 2 : id === "speaker" ? 3 : 1);
+		for (const p of parts) p.classList.toggle("here", p.dataset.stop === id);
+	};
+	/** One step back, to exactly where you were. */
+	const out = () => { if (world.focus) return near(null); const last = trail.pop(); if (last) go(last.id, last, true); else go("all"); };
+	/** Already in this room, and nothing in it was pointed at. */
+	const same = (id: string) => ROOMS.has(id) && (here === id || ROOM[here] === id) && !root.classList.contains("away");
+	/** A step back by turning the wheel is one step, however long you keep turning. */
+	let rest = 0;
+	const pull = (by: number, x: number, y: number) => { const now = performance.now(); if (now < rest) { if (by > 1) rest = now + 220; return; } if (!world.pull(by, x, y) && (world.focus || here !== "all")) { out(); rest = now + 500; } };
 	addEventListener("wheel", (event) => {
-		if (event.ctrlKey) return;
-		if (Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.5) { if (world.focus) world.orbit(event.deltaX * 0.08, 0); else world.side += (event.deltaX / innerWidth) * (VIEWS[here]?.wide ?? 4) * 0.8; return event.preventDefault(); }
-		const now = performance.now(); if (!world.focus && now > spent) return;
-		event.preventDefault(); spent = now + 160; if (world.focus) near(null);
+		const on = event.target as Element, plate = on.closest(".plate"); if (listed || (plate && plate.scrollHeight > plate.clientHeight + 1)) return;
+		event.preventDefault(); const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? innerHeight : 1, most = (d: number) => Math.max(-140, Math.min(140, d * unit));
+		if (Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.5) { if (world.focus) world.orbit(most(event.deltaX) * 0.08, 0); else drag(-most(event.deltaX), 0); return; }
+		pull(Math.exp(most(event.deltaY) * (event.ctrlKey ? 0.009 : 0.0019)), event.clientX, event.clientY);
 	}, { signal: end, passive: false });
+	const list = (open: boolean) => {
+		if (open === listed) return; listed = open; shut = performance.now(); root.classList.toggle("listed", open); hover(null);
+		if (open) sheet.scrollTop = 0; document.querySelector<HTMLElement>(open ? "[data-shut]" : ".tools a")!.focus({ preventScroll: true });
+	};
+	const drag = (dx: number, dy: number) => { world.side -= dx * world.metre; world.rise += dy * world.metre; };
+	end.addEventListener("abort", () => root.classList.remove("near", "tour", "away", "in"));
 	addEventListener("keydown", (event) => {
 		const on = event.target instanceof Element ? event.target : null;
 		if (event.altKey || event.ctrlKey || event.metaKey || on?.closest("input, textarea")) return;
-		if (event.key === "Escape" && world.focus) return near(null);
-		if (index.getBoundingClientRect().top < innerHeight * 0.5) return;
-		if (event.key === "ArrowLeft") return step(-1); if (event.key === "ArrowRight") return step(1);
-		const way = ["ArrowDown", "PageDown"].includes(event.key) || (event.key === " " && !event.shiftKey && !on?.closest("button, a")) ? 1 : ["ArrowUp", "PageUp"].includes(event.key) ? -1 : 0;
-		if (way) { event.preventDefault(); if (world.focus) near(null); else turn(way); }
+		if (event.key === "Escape") return listed ? list(false) : out();
+		if (!listed && ["+", "=", "-"].includes(event.key)) return pull(event.key === "-" ? 1.3 : 1 / 1.3, innerWidth / 2, innerHeight / 2);
+		const way = ({ ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, [number, number]>)[event.key];
+		if (!way || listed || on?.closest(".plate")) return;
+		event.preventDefault(); if (world.focus) world.orbit(-way[0] * 18, way[1] * 8); else { drag(way[0] * innerHeight * 0.16, way[1] * innerHeight * 0.16); if (way[1]) world.settle(way[1]); }
 	}, { signal: end });
-	// Drag to walk along, with a finger or the mouse. With the right button, or the wheel pressed, you look around instead; close to something, every drag does.
-	let held: { id: number; x: number; y: number; touch: boolean; look: boolean; moved: boolean; pace: number; at: number } | null = null, dragged = false;
-	addEventListener("pointerdown", (event) => { dragged = false; if (event.button > 2 || !free(event) || index.getBoundingClientRect().top < innerHeight * 0.5) return; held = { look: event.button > 0, id: event.pointerId, x: event.clientX, y: event.clientY, touch: event.pointerType !== "mouse", moved: false, pace: 0, at: event.timeStamp }; }, { signal: end });
+	// Drag to move the place around, with a finger or the mouse. With the right button, or the wheel pressed, you look around instead; close to something, every drag does.
+	let held: { id: number; x: number; y: number; look: boolean; moved: boolean; pace: { x: number; y: number }; at: number } | null = null, dragged = false;
+	// Two fingers bring it closer or send it away, and move it along.
+	const fingers = new Map<number, { x: number; y: number }>();
+	const pair = () => { const [a, b] = [...fingers.values()]; return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2, far: Math.max(20, Math.hypot(a!.x - b!.x, a!.y - b!.y)) }; };
+	addEventListener("pointerdown", (event) => { if (event.isPrimary) fingers.clear(); if (event.pointerType !== "touch" || !free(event)) return; fingers.set(event.pointerId, { x: event.clientX, y: event.clientY }); if (fingers.size === 2) { held = null; root.classList.remove("held"); } }, { signal: end });
+	addEventListener("pointermove", (event) => {
+		if (!fingers.has(event.pointerId)) return; const two = fingers.size === 2, was = two ? pair() : null; fingers.set(event.pointerId, { x: event.clientX, y: event.clientY }); if (!was) return;
+		const is = pair(); dragged = true; if (!world.focus) drag(is.x - was.x, is.y - was.y); pull(was.far / is.far, is.x, is.y);
+	}, { signal: end, passive: true });
+	for (const kind of ["pointerup", "pointercancel"] as const) addEventListener(kind, (event) => { fingers.delete(event.pointerId); }, { signal: end });
+	addEventListener("pointerdown", (event) => { if (event.isPrimary) dragged = false; if (event.button > 2 || !free(event) || !event.isPrimary) return; held = { look: event.button > 0, id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, pace: { x: 0, y: 0 }, at: event.timeStamp }; }, { signal: end });
 	addEventListener("pointermove", (event) => {
 		if (!held || event.pointerId !== held.id) return; const dx = event.clientX - held.x, dy = event.clientY - held.y;
-		if (!held.moved && (Math.hypot(dx, dy) < 6 || (held.touch && Math.abs(dx) < Math.abs(dy)))) return;
+		if (!held.moved && Math.hypot(dx, dy) < 6) return;
 		if (!held.moved) root.classList.add("held");
 		held.moved = dragged = world.grip = true; held.x = event.clientX; held.y = event.clientY;
-		if (world.focus || held.look) world.orbit(-dx * 0.22, dy * 0.16); else world.side -= dx * world.metre;
-		held.pace = held.pace * 0.6 + 0.4 * (dx / Math.max(4, event.timeStamp - held.at)); held.at = event.timeStamp;
+		if (world.focus || held.look) world.orbit(-dx * 0.22, dy * 0.16); else drag(dx, dy);
+		const took = Math.max(4, event.timeStamp - held.at); held.pace = { x: held.pace.x * 0.6 + 0.4 * (dx / took), y: held.pace.y * 0.6 + 0.4 * (dy / took) }; held.at = event.timeStamp;
 	}, { signal: end, passive: true });
 	const drop = (event: PointerEvent) => {
 		// Let go while moving, and it glides on for a moment.
-		if (held?.moved && event.type === "pointerup" && event.timeStamp - held.at < 60) { if (world.focus || held.look) world.orbit(-held.pace * 26, 0); else world.side -= held.pace * 190 * world.metre; }
+		if (held?.moved && event.type === "pointerup" && event.timeStamp - held.at < 60) { if (world.focus || held.look) world.orbit(-held.pace.x * 26, 0); else drag(held.pace.x * 130, held.pace.y * 130); }
+		if (held?.moved && !held.look) world.settle(held.pace.y);
 		held = null; world.grip = false; root.classList.remove("held");
 	};
 	addEventListener("pointerup", drop, { signal: end }); addEventListener("pointercancel", drop, { signal: end });
@@ -142,12 +167,16 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 		const target = event.target as Element, button = target.closest<HTMLElement>("[data-act]");
 		if (button) return world.act(button.dataset.act!);
 		if (target.closest("[data-leave]")) return near(null);
-		const jump = target.closest<HTMLElement>("[data-go]"); if (jump) { near(null); return go(jump.dataset.go!); }
-		const way = target.closest<HTMLElement>("[data-walk]"); if (way) return step(Number(way.dataset.walk));
+		if (target.closest("[data-back]")) return out();
+		if (target.closest("[data-shut]")) return list(false);
+		if (target.closest('a[href="#index"]')) { event.preventDefault(); return list(true); }
+		const jump = target.closest<HTMLElement>("[data-go]"); if (jump) { list(false); return go(jump.dataset.go!); }
 		if (press(target) || !free(event) || dragged) return;
-		const found = world.pick(event.clientX, event.clientY);
-		if (!found) return near(null);
+		const found = world.pick(event.clientX, event.clientY, true);
+		// A click on nothing in particular is a step back.
+		if (!found) return world.focus || here !== "all" ? out() : undefined;
 		if (found.id.startsWith("lamp-") || found.id === "garage") return world.act(found.id);
+		if (ROOMS.has(found.id)) { if (world.focus || same(found.id)) out(); else go(found.id); return; }
 		// The first click takes you there; the next one does something. The secrets do both at once.
 		if (stops.has(found.id)) { if (world.focus) near(null); if (found.id !== here) go(found.id); else world.act(found.id, found.part); return; }
 		if (world.focus !== found.id) { near(found.id); if (!found.secret) return; }
@@ -155,34 +184,25 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 	}, { signal: end });
 
 	// ---------------------------------------------------------------- every frame
-	let here = "all", shown = false, before = performance.now(), start = before, beat = 0, slow = 0;
+	let before = performance.now(), start = before, beat = 0, slow = 0;
 	const tick = (now: number) => {
 		if (end.aborted) return;
 		requestAnimationFrame(tick);
 		const gone = Math.max(0, (now - before) / 1000), dt = Math.min(0.05, gone); before = now;
-		const list = index.getBoundingClientRect().top; root.classList.toggle("listed", list < innerHeight * 0.75);
-		if (list < 0) { canvas.style.visibility = "hidden"; return; }
-		canvas.style.visibility = "";
-		// The stop that has the middle of the window is where you are.
-		const middle = innerHeight / 2; let i = 0, box = parts[0]!.getBoundingClientRect(); while (i < parts.length - 1 && box.bottom <= middle) box = parts[++i]!.getBoundingClientRect();
-		const name = parts[i]!.dataset.stop!, first = i === 0 ? 1 : 0, slim = innerWidth < 800;
-		if (name !== here || !shown) {
-			if (shown && world.focus) near(null);
-			here = name; shown = true; world.side = 0; world.face(); world.visit(here); world.workspace(here === "csrs" ? 2 : here === "speaker" ? 3 : 1);
-			parts.forEach((p, k) => p.classList.toggle("here", k === i)); for (const b of all("[data-go]")) if (b.dataset.go === here) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-		}
-		arrows.hidden = i === 0 || list < innerHeight * 0.75;
-		const aside = slim ? { x: 0, y: first ? 0.02 : -0.21 } : { x: first ? 0 : 0.16, y: 0 }, room = slim ? { w: 0.98, h: first ? 0.6 : 0.42 } : { w: first ? 1 : 0.6, h: first ? 1 : 0.8 };
+		// Nothing to see behind the list once it is there.
+		if (listed && now - shut > 300) return;
+		const first = here === "all", room_ = ROOMS.has(here), slim = innerWidth < 800;
+		const away = Math.hypot(world.side, world.rise) > (first ? 2.5 : VIEWS[here]!.wide * 0.7) && !world.focus || (first && world.zoom < 0.85); root.classList.toggle("away", away); back.hidden = first && !away; root.classList.toggle("in", !first || !!world.focus || world.zoom < 0.5);
+		const aside = first ? { x: 0, y: slim ? 0.02 : 0 } : room_ ? { x: 0, y: 0 } : slim ? { x: 0, y: -0.21 } : { x: 0.16, y: 0 }, room = first ? { w: slim ? 0.98 : 1, h: slim ? 0.6 : 1 } : room_ ? { w: slim ? 1.9 : 0.94, h: 0.9 } : slim ? { w: 0.98, h: 0.42 } : { w: 0.6, h: 0.8 };
 		world.calm = calm.matches; world.time = time();
-		// Every bit of scrolling moves something, so you feel the next stop coming.
-		const peek = first ? Math.min(1, scrollY / Math.max(1, box.bottom + scrollY - middle)) : Math.min(1, Math.max(-1, ((middle - box.top) / Math.max(1, box.height)) * 2 - 1));
-		world.look(VIEWS[first && slim ? "small" : name]!, aside, room, lean, Math.min(0.05, gone), peek);
+		world.look(VIEWS[first && slim ? "small" : here]!, aside, room, lean, Math.min(0.05, gone));
 		world.frame((now - start) / 1000, dt);
-		if (look && (beat = (beat + 1) % 4) === 0) { const found = held?.moved ? null : world.pick(at.x, at.y); hover(found && !found.secret && found.id !== world.focus ? found.label : null); };
+		if (look && (beat = (beat + 1) % 4) === 0) { const found = held?.moved || listed ? null : world.pick(at.x, at.y, !world.focus); hover(found && !found.secret && found.id !== world.focus && !same(found.id) ? found.label : null); };
 		// A slower machine gets fewer pixels instead of fewer frames.
 		if (now - start > 2500 && document.visibilityState === "visible") { slow = gone > 0.026 && gone < 0.25 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 45 && quality > 0.8) { quality = Math.max(0.8, Math.min(quality, devicePixelRatio) * 0.8); slow = 0; size(); } }
 		if (!root.classList.contains("live")) root.classList.add("live");
 	};
+	go("all");
 	requestAnimationFrame(tick);
 }
 
@@ -190,6 +210,6 @@ let leave: AbortController | null = null;
 document.addEventListener("astro:page-load", () => {
 	leave?.abort(); leave = null;
 	const canvas = document.querySelector<HTMLCanvasElement>("#model");
-	root.classList.remove("live", "flat", "tour", "listed", "held");
+	root.classList.remove("live", "flat", "tour", "listed", "held", "near", "away", "in");
 	if (canvas) { root.classList.add("tour"); leave = new AbortController(); void open(canvas, leave.signal); }
 });

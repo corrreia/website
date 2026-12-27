@@ -14,7 +14,7 @@ export interface Stop {
 
 const repo = (name: string, label = "Source", icon = "github") => ({ label, icon, href: `https://github.com/corrreia/${name}` });
 
-/** The tour, in the order you walk it. */
+/** What stands in the model, in the order of the list. */
 export const stops: Stop[] = [
 	{ id: "opendata", name: "open-data.pt", icon: "opendata", about: "Portuguese public data, 700 datasets, one API.", links: [{ label: "open-data.pt", icon: "globe", href: "https://open-data.pt" }, repo("open-data.pt")] },
 	{ id: "celeiro", name: "celeiro", icon: "celeiro", about: "Cloudflare Workers on your own machines. Kill one and nothing is lost.", links: [repo("celeiro"), { label: "Test results", icon: "check", href: "https://github.com/corrreia/celeiro/blob/HEAD/docs/results.md" }], action: "kill -9 a node" },
@@ -37,7 +37,7 @@ export const others: { label: string; about: string; links: Link[] }[] = [
 /** What a thing says when you walk up to it. The ones that are missing here keep quiet on purpose. */
 export const cards: Record<string, [string, string]> = {
 	printer: ["The 3D printer", "It’s printing the house."],
-	north: ["The computer", "Fractal North. Wood, no RGB."],
+	tower: ["The computer", "No RGB."],
 	earphones: ["Earphones, going wireless", "Cheap wired ones, a small battery box, and a 2.4 GHz stick in the computer. Still building it."],
 	omarchy: ["Omarchy", "Click the screen for the next theme."],
 	diploma: ["Computer science", "Ciências, Lisbon."],

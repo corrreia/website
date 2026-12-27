@@ -20,7 +20,7 @@ const scenes = [["on", "All on"], ["off", "All off"], ["movie", "Film night"], [
 			<h1>Tomás Correia</h1>
 			<div class="lead">
 				<p>Engineering at MEO. The rest of the time I build things, and most of them are in this house.</p>
-				<p>Scroll, or click anything. <a href="#index">There’s a list too.</a></p>
+				<p>Drag to look around, scroll to get closer, click anything. <a href="#index">There’s a list too.</a></p>
 			</div>
 		</section>
 
@@ -49,24 +49,22 @@ const scenes = [["on", "All on"], ["off", "All off"], ["movie", "Film night"], [
 			</section>
 		))}
 
-		<nav class="dock" aria-label="Places">
-			<button type="button" data-go="all" data-name="The whole place"><Icon name="island" size={24} /><span class="sr">The whole place</span></button>
-			{stops.map((stop) => <button type="button" data-go={stop.id} data-name={stop.name}><Icon name={stop.icon} size={24} /><span class="sr">{stop.name}</span></button>)}
-		</nav>
-		<div class="walk" hidden>
-			<button type="button" data-walk="-1" aria-label="Step to the left"><Icon name="left" size={26} /></button>
-			<button type="button" data-walk="1" aria-label="Step to the right"><Icon name="right" size={26} /></button>
+		<div class="tools">
+			<button type="button" class="back-one" data-back hidden><Icon name="left" size={24} />Back</button>
+			<a href="#index" aria-label="The list"><Icon name="list" size={26} /></a>
 		</div>
 		<div class="card" role="status" hidden>
 			<div>{Object.entries(cards).map(([id, [name, line]]) => <div data-card={id} hidden><h2>{name}</h2><p>{line}</p></div>)}</div>
-			<button type="button" data-leave aria-label="Step back"><Icon name="close" size={26} /></button>
+			<button type="button" class="back-one" data-leave><Icon name="left" size={24} />Back</button>
 		</div>
 
-		<section class="index" id="index" aria-labelledby="index-name">
+		<div class="sheet" id="index">
+		<button type="button" class="shut" data-shut aria-label="Close the list"><Icon name="close" size={28} /></button>
+		<section class="index" aria-labelledby="index-name">
 			<h2 id="index-name">All of it</h2>
 			<ul>
 				{stops.map((stop) => (
-					<li><h3><Icon name={stop.icon} size={26} />{stop.name}</h3><p>{stop.links.length === 0 && stop.about}{stop.links.map((link, i) => <>{i > 0 && ", "}<a href={link.href}>{link.label}</a></>)}</p></li>
+					<li><h3><Icon name={stop.icon} size={26} />{stop.name}<button type="button" data-go={stop.id} aria-label={`Show ${stop.name} in the house`}>Show me</button></h3><p>{stop.links.length === 0 && stop.about}{stop.links.map((link, i) => <>{i > 0 && ", "}<a href={link.href}>{link.label}</a></>)}</p></li>
 				))}
 				{others.map((other) => <li><h3>{other.label}</h3><p>{other.about}: {other.links.map((link, i) => <>{i > 0 && ", "}<a href={link.href}>{link.label}</a></>)}</p></li>)}
 			</ul>
@@ -90,6 +88,7 @@ const scenes = [["on", "All on"], ["off", "All off"], ["movie", "Film night"], [
 				<p class="models">3D models, made lighter for this page: {models.map((m, i) => <>{i > 0 && ", "}<a href={m.href}>{m.what}</a> by {m.by}{m.licence && <> (<a href={m.licence}>CC BY 4.0</a>)</>}</>)}. The weather is Lisbon’s, measured by IPMA, from <a href="https://open-data.pt/">open-data.pt</a>.</p>
 			</div>
 		</section>
+		</div>
 	</main>
 </BaseLayout>
 
