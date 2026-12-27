@@ -272,7 +272,7 @@ export class World {
 	color(room: Room) { return SHADES[this.rooms[room].shade]!; }
 	private refresh() { this.panels.get("phone")?.draw(this.clock, true); this.changed(); }
 
-	feed(data: Live) { this.data = data; if (data.swell) this.swell = data.swell; if (data.code !== undefined) this.sky.want = weather(data.code, data.cover ?? 0); }
+	feed(data: Live) { this.data = data; if (data.swell) this.swell = data.swell; if (data.air) this.sky.want = weather(data.air); }
 	/** For trying it out. */
 	outside(w: Partial<Weather>) { this.sky.want = { rain: 0, fog: 0, cloud: 0, storm: false, ...w }; }
 	act(id: string, part = 0) { this.acts.get(id)?.(part); }

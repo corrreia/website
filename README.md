@@ -126,8 +126,8 @@ reach the Worker before the asset server.
 The two cars and the rocket were made by other people and are credited at the bottom of the homepage
 (`models` in `src/lib/projects.ts`). That credit has to stay: two of them are CC BY 4.0.
 
-`src/lib/live.ts` reads the live numbers in the visitor's browser: power and waves from open-data.pt,
-the sky over Lisbon from Open-Meteo. Without WebGL the page shows `public/img/house-*.webp` instead.
+`src/lib/live.ts` reads the live numbers in the visitor's browser: power, waves and
+the weather in Lisbon, all from open-data.pt. Without WebGL the page shows `public/img/house-*.webp` instead.
 
 ### Social cards
 

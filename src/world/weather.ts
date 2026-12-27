@@ -1,14 +1,17 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial, Vector3, type Scene, type Vector4 } from "three";
+import type { Air } from "../lib/live";
 import type { Uniforms } from "./town";
 
 /** What it is doing outside, each from 0 to 1. */
 export interface Weather { rain: number; fog: number; cloud: number; storm: boolean }
 
-/** From the WMO code and the cloud cover that Open-Meteo gives for Lisbon. */
-export function weather(code: number, cover: number): Weather {
-	const storm = code >= 95, fog = code === 45 || code === 48;
-	const rain = storm ? 1 : ({ 51: 0.25, 53: 0.35, 55: 0.5, 56: 0.3, 57: 0.5, 61: 0.45, 63: 0.7, 65: 1, 66: 0.5, 67: 1, 80: 0.5, 81: 0.75, 82: 1 } as Record<number, number>)[code] ?? 0;
-	return { storm, rain, fog: fog ? 1 : rain * 0.22, cloud: storm ? 1 : rain ? 0.75 + rain * 0.2 : fog ? 0.7 : Math.max(0, cover - 60) / 40 * 0.6 };
+/** How much cloud each of IPMA's kinds of sky has. The ones that are missing have rain in them. */
+const CLOUD: Record<number, number> = { 1: 0, 2: 0.1, 3: 0.3, 4: 0.85, 5: 0.25, 16: 0.6, 17: 0.7, 22: 0.1, 24: 0.7, 25: 0.4, 26: 0.7, 27: 0.8 };
+/** Rain and thunder are what was measured. Nobody measures fog in Lisbon, so it takes a forecast of it and air that is full of water. */
+export function weather({ rain: mm = 0, humidity = 0, strikes, sky = 1 }: Air): Weather {
+	const storm = strikes > 0, wet = mm >= 0.1 ? Math.min(1, 0.28 + 0.25 * Math.log2(1 + mm)) : 0, rain = storm ? Math.max(0.55, wet) : wet;
+	const fog = [16, 17, 26].includes(sky) && humidity >= 95;
+	return { storm, rain, fog: fog ? 1 : rain * 0.22, cloud: storm ? 1 : rain ? 0.75 + rain * 0.2 : CLOUD[sky] ?? 0.6 };
 }
 
 /** Rain that falls around whatever you are looking at, but not through a roof, and lightning far out at sea. */
