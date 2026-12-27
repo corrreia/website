@@ -1,103 +1,58 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import satori from "satori";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { create } from "fontkitten";
 import sharp from "sharp";
 
 /**
- * Open Graph card renderer.
- *
- * satori lays the card out and emits SVG with the text already converted to
- * paths, then sharp rasterises it — so the result does not depend on any font
- * being installed on the machine that runs the build.
+ * Open Graph card renderer: the title over the model. The letters are drawn as outlines from the site's own font, so
+ * the result does not depend on what is installed on the machine that runs the build.
  */
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-// Dark palette from global.css, so cards match the site in dark mode.
-const BG = "#131512";
-const SURFACE = "#1b1e19";
-const TEXT = "#f0eee7";
-const MUTED = "#a8afa7";
-const ACCENT = "#76c9a0";
-
-// Fonts are read from the project directory rather than resolved relative to
-// this module: during `astro build` these endpoints run from bundled chunks,
-// where import.meta.url no longer points at src/.
-const FONT_DIR = path.join(process.cwd(), "src/assets/fonts");
-
-let fontCache: Awaited<ReturnType<typeof loadFonts>> | undefined;
-
-async function loadFonts() {
-	const [display, body] = await Promise.all([
-		readFile(path.join(FONT_DIR, "fraunces-600.ttf")),
-		readFile(path.join(FONT_DIR, "geist-400.ttf")),
-	]);
-	return [
-		{ name: "Fraunces", data: display, weight: 600 as const, style: "normal" as const },
-		{ name: "Geist", data: body, weight: 400 as const, style: "normal" as const },
-	];
-}
-
-/** satori takes a React-ish element tree; these helpers build it without JSX. */
-function box(style: Record<string, unknown>, children: unknown): unknown {
-	return { type: "div", props: { style: { display: "flex", ...style }, children } };
-}
-
-function text(content: string, style: Record<string, unknown>): unknown {
-	return { type: "div", props: { style, children: content } };
-}
-
 export interface OgCard {
 	title: string;
-	/** Small line under the title — date, reading time, tags. */
+	/** Small line under the title: date, reading time. */
 	meta?: string;
-	/** Wordmark in the top-left corner. */
-	eyebrow?: string;
 }
 
-export async function renderOgImage({ title, meta, eyebrow = "tomascorreia.net" }: OgCard): Promise<Buffer> {
-	fontCache ??= await loadFonts();
+const file = (path: string) => readFileSync(resolve(process.cwd(), path));
+// Hubot Sans at weight 640 and width 88, cut from the variable font the pages use.
+const bold = create(file("src/assets/fonts/hubot-sans-title.ttf")) as any;
 
-	const card = box(
-		{
-			width: "100%",
-			height: "100%",
-			flexDirection: "column",
-			justifyContent: "space-between",
-			background: BG,
-			padding: "64px 72px",
-			fontFamily: "Geist",
-			// A soft accent wash in the corner, echoing the site's background.
-			backgroundImage: `radial-gradient(1000px 500px at 100% 0%, ${SURFACE} 0%, ${BG} 70%)`,
-		},
-		[
-			box({ alignItems: "center", gap: "14px" }, [
-				box({ width: "12px", height: "12px", borderRadius: "999px", background: ACCENT }, []),
-				text(eyebrow, { fontSize: 26, color: MUTED, letterSpacing: "0.02em" }),
-			]),
-			box({ flexDirection: "column", gap: "28px" }, [
-				text(title, {
-					fontFamily: "Fraunces",
-					fontSize: title.length > 55 ? 68 : 84,
-					lineHeight: 1.08,
-					color: TEXT,
-					letterSpacing: "-0.02em",
-					// satori has no line clamp; the size step above keeps long
-					// titles inside the card.
-					display: "block",
-				}),
-				box({ width: "120px", height: "5px", borderRadius: "999px", background: ACCENT }, []),
-			]),
-			text(meta ?? "", { fontSize: 28, color: MUTED }),
-		],
-	);
+/** One line of text as a path, and how wide it is. `tight` is letter spacing in ems. */
+function outline(font: any, text: string, size: number, tight: number) {
+	const scale = size / font.unitsPerEm;
+	let x = 0, path = "";
+	for (const glyph of font.glyphsForString(text)) {
+		path += `<path transform="translate(${x.toFixed(2)} 0) scale(${scale} ${-scale})" d="${glyph.path.toSVG()}"/>`;
+		x += glyph.advanceWidth * scale + tight * size;
+	}
+	return { path, width: x };
+}
 
-	const svg = await satori(card as Parameters<typeof satori>[0], {
-		width: OG_WIDTH,
-		height: OG_HEIGHT,
-		fonts: fontCache,
-	});
+function wrap(title: string, size: number, room: number): string[] {
+	const lines: string[] = [];
+	for (const word of title.split(/\s+/)) {
+		const longer = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
+		if (lines.length && outline(bold, longer, size, -0.035).width <= room) lines[lines.length - 1] = longer;
+		else lines.push(word);
+	}
+	return lines;
+}
 
-	return sharp(Buffer.from(svg)).png().toBuffer();
+export async function renderOgImage({ title, meta }: OgCard): Promise<Buffer> {
+	const left = 56, room = OG_WIDTH - left * 2;
+	let size = 176, lines = wrap(title, size, room);
+	while (size > 60 && (lines.length > 2 || lines.some((line) => outline(bold, line, size, -0.035).width > room))) lines = wrap(title, (size -= 4), room);
+
+	const top = 52, step = size * 0.92;
+	const text = lines.map((line, i) => `<g transform="translate(${left} ${top + size * 0.76 + i * step})">${outline(bold, line, size, -0.035).path}</g>`).join("");
+	const small = meta ? `<g transform="translate(${left} ${OG_HEIGHT - 48})">${outline(bold, meta, 36, -0.01).path}</g>` : "";
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="#0c2030">${text}${small}</svg>`;
+
+	// The house by day, under a clear bit of sky for the title.
+	const sky = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#c3dcea"/><stop offset="${(top + lines.length * step) / OG_HEIGHT}" stop-color="#c3dcea" stop-opacity=".86"/><stop offset="1" stop-color="#c3dcea" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
+	return sharp(file("public/img/house-day.webp")).resize(OG_WIDTH, OG_HEIGHT, { fit: "cover", position: "bottom" }).composite([{ input: sky }, { input: Buffer.from(svg) }]).png().toBuffer();
 }

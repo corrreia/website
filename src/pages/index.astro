@@ -1,42 +1,98 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { formatDate, getPosts } from "../lib/blog";
+import Icon from "../components/Icon.astro";
+import { cards, models, others, stops } from "../lib/projects";
 
-const posts = (await getPosts()).slice(0, 3);
+const posts = (await getPosts()).filter((post) => post.slug !== "welcome").slice(0, 5);
+const rooms = [["office", "Office"], ["workshop", "Homelab"], ["kitchen", "Kitchen"], ["living", "Living room"], ["street", "Outside"], ["barn", "Barn"]];
+const scenes = [["on", "All on"], ["off", "All off"], ["movie", "Film night"], ["party", "Party"]];
 ---
 
 <BaseLayout>
-	<main>
-		<section class="hero reveal">
-			<h1>
-				<span class="accent-italic">Tomás</span> Correia
-			</h1>
-			<p class="hero-role">
-				Engineering @ <a href="https://en.institutional.meo.pt/">MEO</a>
-			</p>
-			<p class="hero-tags">
-				WebDev <span class="sep">·</span> Homelabbing <span class="sep">·</span> Home automation
-			</p>
+	<main id="main" class="home">
+		<div class="poster" aria-hidden="true"></div>
+		<canvas id="model" aria-hidden="true"></canvas>
+		<p id="tip" hidden></p>
+		<div id="loading" aria-hidden="true"></div>
+
+		<section class="hero" data-stop="all">
+			<h1>Tomás Correia</h1>
+			<div class="lead">
+				<p>Engineering at MEO. The rest of the time I build things, and most of them are in this house.</p>
+				<p>Scroll, or click anything. <a href="#index">There’s a list too.</a></p>
+			</div>
 		</section>
 
-		<section class="section">
-			<div class="section-heading">
-				<h2>Latest Posts</h2>
-				<a class="more-link" href="/blog/">
-					All posts <span class="arrow" aria-hidden="true">→</span>
-				</a>
-			</div>
-			<div class="post-list">
-				{posts.map((post) => (
-					<article class="post-card">
-						<div class="post-card-body">
-							<p>{formatDate(post.date)} <span class="sep">·</span> {post.readingMinutes} min read</p>
-							<h3><a href={post.href}>{post.title}</a></h3>
-							{post.description && <p>{post.description}</p>}
+		{stops.map((stop) => (
+			<section class="stop" data-stop={stop.id} aria-labelledby={`${stop.id}-name`}>
+				<div class="plate">
+					<h2 id={`${stop.id}-name`}><Icon name={stop.icon} size={44} />{stop.name}</h2>
+					<p>{stop.about}</p>
+					{stop.id === "opendata" && <p class="now" data-live hidden></p>}
+					{stop.id === "house" && (
+						<div class="phone" role="group" aria-label="The lights in the house">
+							{rooms.map(([id, name]) => (
+								<div class="room" data-room={id}>
+									<button type="button" class="shade" data-shade aria-label={`${name}: next colour`}></button>
+									<button type="button" class="switch" data-switch role="switch" aria-checked="false">{name}</button>
+								</div>
+							))}
+							<div class="room"><span class="shade door"></span><button type="button" class="switch" data-garage role="switch" aria-checked="false">Garage and gate</button></div>
+							<div class="scenes">{scenes.map(([id, name]) => <button type="button" data-scene={id}>{name}</button>)}</div>
 						</div>
-					</article>
+					)}
+					{stop.action && <button type="button" class="do" data-act={stop.id}>{stop.action}</button>}
+					<p class="note" data-note role="status"></p>
+					{stop.links.length > 0 && <ul class="links">{stop.links.map((link) => <li><a href={link.href}><Icon name={link.icon ?? "globe"} size={22} />{link.label}</a></li>)}</ul>}
+				</div>
+			</section>
+		))}
+
+		<nav class="dock" aria-label="Places">
+			<button type="button" data-go="all" data-name="The whole place"><Icon name="island" size={24} /><span class="sr">The whole place</span></button>
+			{stops.map((stop) => <button type="button" data-go={stop.id} data-name={stop.name}><Icon name={stop.icon} size={24} /><span class="sr">{stop.name}</span></button>)}
+		</nav>
+		<div class="walk" hidden>
+			<button type="button" data-walk="-1" aria-label="Step to the left"><Icon name="left" size={26} /></button>
+			<button type="button" data-walk="1" aria-label="Step to the right"><Icon name="right" size={26} /></button>
+		</div>
+		<div class="card" role="status" hidden>
+			<div>{Object.entries(cards).map(([id, [name, line]]) => <div data-card={id} hidden><h2>{name}</h2><p>{line}</p></div>)}</div>
+			<button type="button" data-leave aria-label="Step back"><Icon name="close" size={26} /></button>
+		</div>
+
+		<section class="index" id="index" aria-labelledby="index-name">
+			<h2 id="index-name">All of it</h2>
+			<ul>
+				{stops.map((stop) => (
+					<li><h3><Icon name={stop.icon} size={26} />{stop.name}</h3><p>{stop.links.length === 0 && stop.about}{stop.links.map((link, i) => <>{i > 0 && ", "}<a href={link.href}>{link.label}</a></>)}</p></li>
 				))}
+				{others.map((other) => <li><h3>{other.label}</h3><p>{other.about}: {other.links.map((link, i) => <>{i > 0 && ", "}<a href={link.href}>{link.label}</a></>)}</p></li>)}
+			</ul>
+		</section>
+
+		<section class="end">
+			<div>
+				<h2>Writing</h2>
+				<ul>
+					{posts.map((post) => <li><a href={post.href}>{post.title}</a><p>{formatDate(post.date)}</p></li>)}
+				</ul>
+			</div>
+			<div>
+				<h2>Say hello</h2>
+				<p><a href="mailto:me@tomascorreia.net">me@tomascorreia.net</a></p>
+				<ul class="links">
+					<li><a href="https://github.com/corrreia"><Icon name="github" />GitHub</a></li>
+					<li><a href="https://linkedin.com/in/tomasmcorreia/"><Icon name="linkedin" />LinkedIn</a></li>
+					<li><a href="https://cv.tomascorreia.net"><Icon name="cv" />CV</a></li>
+				</ul>
+				<p class="models">3D models, made lighter for this page: {models.map((m, i) => <>{i > 0 && ", "}<a href={m.href}>{m.what}</a> by {m.by}{m.licence && <> (<a href={m.licence}>CC BY 4.0</a>)</>}</>)}. The weather is Lisbon’s, from <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
 			</div>
 		</section>
 	</main>
 </BaseLayout>
+
+<script>
+	import "../world/tour";
+</script>

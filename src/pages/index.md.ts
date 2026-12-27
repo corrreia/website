@@ -1,5 +1,6 @@
 import type { APIContext } from "astro";
 import { formatDate, getPosts } from "../lib/blog";
+import { others, stops } from "../lib/projects";
 
 /** Markdown twin of the homepage, served to agents that ask for text/markdown. */
 export const GET = async ({ site }: APIContext) => {
@@ -8,9 +9,15 @@ export const GET = async ({ site }: APIContext) => {
 
 	const body = `# Tomás Correia
 
-Engineering @ MEO — WebDev · Homelabbing · Home automation.
+Engineering at MEO. The rest of the time I build things.
 
-Collection of my adventures in tech and in my homelab.
+## Things I made
+
+${stops.map((stop) => `### ${stop.name}\n\n${stop.about}\n\n${stop.links.map((link) => `- [${link.label}](${new URL(link.href, origin).href})`).join("\n")}`).join("\n\n")}
+
+### Also
+
+${others.map((other) => `- ${other.label}. ${other.about}: ${other.links.map((link) => `[${link.label}](${link.href})`).join(", ")}`).join("\n")}
 
 ## Latest posts
 
@@ -23,6 +30,7 @@ Feed: ${new URL("/rss.xml", origin).href}
 
 - CV: https://cv.tomascorreia.net
 - GitHub: https://github.com/corrreia
+- Email: me@tomascorreia.net
 `;
 
 	return new Response(body, {

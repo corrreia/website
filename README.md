@@ -1,6 +1,25 @@
 # Website
 
-This website is a simple [Astro](https://astro.build/) blog.
+An [Astro](https://astro.build/) site: a house you can walk through on the homepage, and a blog.
+
+## The house
+
+The model is built and lit in Blender and lands in `public/town/`. The Blender scripts are not in this
+repository. In the browser, `src/world/` draws it with three.js:
+
+- `town.ts` loads the model. Its light is worked out beforehand for the day, the sunset, the moon and each lamp
+  separately, so a lamp can change colour or go out at no cost.
+- `sea.ts` is the water, with today's waves from open-data.pt.
+- `world.ts` knows where things are and what they do. `VIEWS` holds the stops of the tour.
+- `cloud.ts` is the cloud behind the name. It takes the colour of the hour.
+- `weather.ts` makes it rain, thunder or go foggy when it does in Lisbon. In development,
+  try `world.outside({ rain: 1, cloud: 1, fog: .2, storm: true })` in the console.
+- `walls.ts` keeps the camera out of walls.
+- `screens.ts` draws the monitors, the TV and the phone.
+- `tour.ts` ties all of it to the page. The page only says which stop you are at; the camera
+  flies there by itself (`look` in `world.ts`), so nothing hangs halfway between two stops.
+
+To add a project, add it to `src/lib/projects.ts` and give it a view with the same id in `VIEWS`.
 
 ## Installation
 
@@ -102,21 +121,24 @@ changes — there is nothing to update by hand when publishing.
 Because of this, `wrangler.jsonc` sets `assets.run_worker_first`, so requests
 reach the Worker before the asset server.
 
+### The model
+
+The two cars and the rocket were made by other people and are credited at the bottom of the homepage
+(`models` in `src/lib/projects.ts`). That credit has to stay: two of them are CC BY 4.0.
+
+`src/lib/live.ts` reads the live numbers in the visitor's browser: power and waves from open-data.pt,
+the sky over Lisbon from Open-Meteo. Without WebGL the page shows `public/img/house-*.webp` instead.
+
 ### Social cards
 
-`src/lib/og.ts` lays a card out with [satori](https://github.com/vercel/satori)
-and rasterises it with sharp. Text is converted to paths during layout, so the
-result does not depend on fonts installed on the build machine — the two `.ttf`
-files in `src/assets/fonts/` are read directly and are build-time only. Pages
-without their own card fall back to `/img/social.png`.
+`src/lib/og.ts` draws the title as outlines over a still of the model and
+rasterises it with sharp, so the result does not depend on fonts installed on
+the build machine. Pages without their own card use `/img/social.png`.
 
 ### Fonts
 
-Fraunces, Geist and JetBrains Mono are self-hosted through
-`experimental.fonts` in `astro.config.mjs`: Astro downloads, subsets and
-preloads them at build time, and exposes each as a CSS variable that
-`src/styles/global.css` maps onto `--font-display`, `--font-body` and
-`--font-mono`. Nothing is requested from `fonts.googleapis.com` at runtime.
+Hubot Sans is self-hosted through `@fontsource-variable/hubot-sans`. The `.ttf`
+in `src/assets/fonts/` is one weight of it, used only for the social cards.
 
 ### AI crawler policy
 

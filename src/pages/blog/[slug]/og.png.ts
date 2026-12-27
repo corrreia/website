@@ -11,11 +11,7 @@ export const getStaticPaths = (async () => {
 export const GET = async ({ props }: APIContext) => {
 	const { post } = props as { post: Post };
 
-	const meta = [formatDate(post.date), `${post.readingMinutes} min read`, ...post.tags.map((tag) => `#${tag}`)].join(
-		"  ·  ",
-	);
-
-	const png = await renderOgImage({ title: post.title, meta });
+	const png = await renderOgImage({ title: post.title, meta: formatDate(post.date) });
 
 	// No Cache-Control here: this is a static build, so Astro writes the body to
 	// dist and drops the headers. Caching is whatever Cloudflare serves assets

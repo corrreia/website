@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { formatDate, getPosts, tagHref, type Post } from "../../lib/blog";
+import { formatDate, formatMinutes, getPosts, tagHref, type Post } from "../../lib/blog";
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
@@ -11,41 +11,26 @@ export async function getStaticPaths() {
 const { post } = Astro.props as { post: Post };
 const { Content, headings } = await render(post.entry);
 
-// Only h2/h3 make a useful outline; h4 and deeper turn it into a wall.
-const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const toc = headings.filter((heading) => heading.depth === 2);
 ---
 
 <BaseLayout title={post.title} description={post.description} ogImage={`${post.href}og.png`} ogType="article">
-	<main class="article-wrap">
-		<article class="article">
-			<header>
-				<a class="back-link" href="/blog/">Back to blog</a>
-				<h1>{post.title}</h1>
-				<p class="article-meta">
-					{formatDate(post.date)} <span class="sep">·</span> {post.readingMinutes} min read
-				</p>
-				{post.tags.length > 0 && (
-					<ul class="tags" aria-label="Tags">
-						{post.tags.map((tag) => (
-							<li><a href={tagHref(tag)}>{tag}</a></li>
-						))}
-					</ul>
-				)}
-			</header>
-
+	<main id="main" class="post">
+		<aside>
 			{toc.length > 1 && (
-				<nav class="toc" aria-labelledby="toc-heading">
-					<p id="toc-heading">Contents</p>
-					<ol>
-						{toc.map((heading) => (
-							<li data-depth={heading.depth}>
-								<a href={`#${heading.slug}`}>{heading.text}</a>
-							</li>
-						))}
-					</ol>
+				<nav class="toc" aria-label="In this post">
+					<ol>{toc.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
 				</nav>
 			)}
-
+		</aside>
+		<article>
+			<header>
+				<h1>{post.title}</h1>
+				<p>
+					{formatDate(post.date)}, {formatMinutes(post.readingMinutes)}.
+					{post.tags.length > 0 && <>About {post.tags.map((tag, i) => <>{i > 0 && (i === post.tags.length - 1 ? " and " : ", ")}<a href={tagHref(tag)}>{tag}</a></>)}.</>}
+				</p>
+			</header>
 			<div class="prose">
 				<Content />
 			</div>
@@ -55,25 +40,39 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 
 <script>
 	// Diagrams are rare, so mermaid is pulled in as its own chunk and only on
-	// the posts that actually contain one.
-	const diagrams = document.querySelectorAll<HTMLElement>("pre.mermaid");
+	// the posts that actually contain one. Drawn again when the light changes.
+	const sources = new WeakMap<HTMLElement, string>();
 
-	if (diagrams.length > 0) {
+	async function draw() {
+		const diagrams = [...document.querySelectorAll<HTMLElement>("pre.mermaid")];
+		if (!diagrams.length) return;
 		const { default: mermaid } = await import("mermaid");
-		const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+		const night = document.documentElement.dataset.light === "night";
+		const css = getComputedStyle(document.documentElement);
+		const color = (name: string) => css.getPropertyValue(name).trim();
 
 		mermaid.initialize({
 			startOnLoad: false,
 			// Diagram source is authored in the repo, never user input.
 			securityLevel: "strict",
-			theme: prefersDark ? "dark" : "neutral",
-			fontFamily: "var(--font-body)",
-			themeVariables: { fontSize: "15px" },
+			theme: "base",
+			fontFamily: "var(--sans)",
+			themeVariables: {
+				fontSize: "15px", darkMode: night, background: color("--sheet"), primaryColor: color("--sky"), primaryTextColor: color("--ink"),
+				primaryBorderColor: color("--soft"), lineColor: color("--soft"), textColor: color("--ink"), secondaryColor: color("--sheet"), tertiaryColor: color("--sheet"),
+				critBkgColor: night ? "#f28a4b" : "#c14a10", critBorderColor: night ? "#f28a4b" : "#c14a10", taskTextColor: color("--ink"), taskTextOutsideColor: color("--ink"),
+				sectionBkgColor: color("--sky"), altSectionBkgColor: color("--sheet"), gridColor: color("--rule"), titleColor: color("--ink"),
+			},
 			flowchart: { curve: "basis", useMaxWidth: true },
 			sequence: { useMaxWidth: true },
 			gantt: { useMaxWidth: true },
 		});
 
+		for (const node of diagrams) {
+			if (!sources.has(node)) sources.set(node, node.textContent ?? "");
+			node.textContent = sources.get(node)!;
+			delete node.dataset.processed;
+		}
 		try {
 			await mermaid.run({ nodes: diagrams });
 		} catch {
@@ -82,4 +81,6 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 			for (const node of diagrams) node.dataset.diagramFailed = "true";
 		}
 	}
+	document.addEventListener("astro:page-load", draw);
+	document.addEventListener("lightchange", draw);
 </script>

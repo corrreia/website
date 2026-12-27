@@ -109,3 +109,7 @@ export function formatDate(date: Date): string {
 export function isoDate(date: Date): string {
 	return date.toISOString().slice(0, 10);
 }
+
+export function formatMinutes(minutes: number): string {
+	return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+}
