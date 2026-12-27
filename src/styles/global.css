@@ -62,9 +62,15 @@ h1, h2, h3 { font-stretch: 88%; text-wrap: balance; }
 #model, .poster { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
 #model { opacity: 0; transition: opacity 0.9s; }
 html.live #model { opacity: 1; }
-.poster { z-index: 0; background: var(--sky) url("/img/house-day.webp") center / cover no-repeat; }
-:root[data-light="gold"] .poster { background-image: url("/img/house-gold.webp"); }
-:root[data-light="night"] .poster { background-image: url("/img/house-night.webp"); }
+/* What stands there until the model is in: the same view, with some to spare on every side, and a few blurred bytes until that is in too. */
+.poster { z-index: 0; background-image: var(--poster); background-position: center; background-repeat: no-repeat; background-size: max(100vw, 133.4vh, min(135vw, 244.6vh)) auto; --poster: url("/img/house-day.webp"), url("data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAABwBgCdASooAB4APu1mq06ppaQiKqwBMB2JYgCuT3Pv/gfas/22h+nW3Gd7AVr6znRGFJ3QJhYGZ7NoDgAA/t6Os/48D4Pv4Gyric4OGYaP7uBbmREbBQk9pn6Jlc6d3x9Aocsk1B52hACQkCzQUIp5n6qk18ExvqlLr/OFfG+pf/pQITZvBSQWJaZq6qzKTspygFETwbyq3y+OL47o2PzuhhTXVj8AYH595RuH7Br5QmP863Zot9wOBW002YAA"); }
+:root[data-light="gold"] .poster { --poster: url("/img/house-gold.webp"), url("data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAABQBgCdASooAB4APu1iqVAppSOisBVaqTAdiWQArDN1egBkj8t8Xp3+EGjoFI0b0/bZUzAfeXlNkbJtgAD+6nPjaA0PDnaMzYsLxjTwgchnZIQQDlTDBLVuG0h1Tj17ZfxhgXFv9FlvsEphATBEfM3yTXRbMm+SFDSmljZgTuMFdfgaeR2uyiCuNRGHik6/Ygs3koLDB5/h1ZHkNfoPGUWezqwRxhYTMWmqdfS0Zs4BqAEmW4vVeD0hdSPP4gkjpqSI1a3kdgAAAA=="); }
+:root[data-light="night"] .poster { --poster: url("/img/house-night.webp"), url("data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAAAQBgCdASooAB4APt1aok2opSMiNVv8ARAbiWoArkv/BGQs6Dw/QfreIz/++iRmc8n2uEaDStGu/QAA/p0FPeuNKM3+PLknBnqQtkY1eRuhM7/O9kLIybjvHZLzNv2wAGy/j9fvH6iCcT9ycGW0iehem87ljvTDSuTDD5ZHzb0zUi1PaEJMWR8saB++V0mgf1N9oZ2m/mAB0jP7kZj4jef4d5xm//FCZ+f0bfgNQZ+AaEFUAAA="); }
+@media (max-width: 799.98px) {
+	.poster { background-size: cover; --poster: url("/img/house-day-s.webp"), url("data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAABwBQCdASoUACsAPu1gqk2ppSQiMBVdUTAdiWQAtRtGAjV/s+wC2tJ+S7uy403d1ujRdpUgAP7uOsXg3VJcFSVbqqLJbl2XBzo0RHjySiccHfSPOE5+Y5tjcnqfvehDoWJYJ6UyuCzGOGydICCD1ToCRKBESBuVSczq9tLWiD758rOkInmZuEJWqZiPHjt2vZ0CO3tNLO6scAgw5v6Q1k2DLiDUYyYFumIRHWIW/qXm3AlGBSwGJ5HkAAA="); }
+	:root[data-light="gold"] .poster { --poster: url("/img/house-gold-s.webp"), url("data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAADwBQCdASoUACsAPu1mqk4ppaQiKrgN+TAdiWIAtP0KwRG0Ln/D9Rfkbgr5m/a2LNikAqvRvmTOMAD+6nh/wG4tFfCyoPozagy22KIPF5tCyxTGUqBw6ePxhIWDI1e93JTHJnpAnFBYhLne2tJZfE7Dwm8GuA6ZeKoLGoAJdeDEGUIZUwx31NSSR1NJZ4bjX0JymvIJwEBjwGxxOloCBMtnrH+buCwrlHQCREFRY4t3xSxA/gAAAA=="); }
+	:root[data-light="night"] .poster { --poster: url("/img/house-night-s.webp"), url("data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAADwBACdASoUACsAPu1qrVEppaQipWzJMB2JYgCnTYyB1Z2aIsupHGg5T1qsq7hUdGAA/uh0DlAjHidpWk/Q1hxjt4KReHWzk1plRO7c1fW3SX/BJHVWHukuW7UCQLmhkpLbKZBkhj1/2/EEPvnO+0hx7flvNFd9kosauYQWFUXG/olgjrhJKvYn9gijhZksHiBs0Mz9xl0OuUkr6s7JK8k76mfq0s1mZnKyKFH3sS4OdgAA"); }
+}
 #loading { position: fixed; z-index: 3; inset: auto 0 0; height: 4px; background: #ffc21a; transform-origin: 0 50%; scale: 0 1; transition: scale 0.3s, opacity 0.4s 0.3s; }
 html:is(.live, .flat) #loading { opacity: 0; }
 #tip { position: fixed; z-index: 4; top: 0; left: 0; padding: 0.15rem 0.6rem; background: #0c2030; color: #fff; font-size: 1rem; font-weight: 550; white-space: nowrap; pointer-events: none; }
@@ -113,15 +119,17 @@ html.tour.live:not(.near) .tools { display: flex; }
 html.tour.in .top :is(nav, button) { border-radius: 22px; background: var(--glass); }
 html.tour.in .top nav { padding: 0 1rem; margin-left: -1rem; }
 /* The list lies over the house, and scrolls by itself. */
-.shut, .index h3 button { display: none; }
-html.tour .sheet { position: fixed; inset: 0; z-index: 4; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; background: var(--sky); cursor: auto; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
-/* No fading before the house is there: the list would flash over it. */
-html.tour:not(.live) .sheet { transition: none; }
-html.tour.listed .sheet { opacity: 1; visibility: visible; transition: opacity 0.2s; }
+.shut, .index h3 button, .sheet > .back-one.back-one { display: none; }
+html.tour .sheet { position: fixed; inset: 0; z-index: 4; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; background: var(--sky); cursor: auto; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s, visibility 0s 0.2s; }
+/* Until the house is there it does not exist, so it cannot flash over it. */
+html.tour:not(.live, .listed) .sheet { display: none; }
+html.tour.listed .sheet { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.2s; }
 html.tour.listed .top { visibility: hidden; }
 html.tour .index { margin-top: 0; padding-top: 5rem; }
+html.tour .sheet > .back-one.back-one { position: fixed; z-index: 5; left: 50%; bottom: 24px; translate: -50% 0; display: flex; height: 54px; padding: 0 1.6rem 0 1.1rem; border: 0; border-radius: 28px; cursor: pointer; }
+html.tour .end { padding-bottom: 8rem; }
 html.tour .shut { position: fixed; z-index: 5; top: 14px; right: calc(var(--gutter) - 8px); display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--glass); color: inherit; cursor: pointer; }
-html.tour.live .index h3 button { display: block; min-height: 44px; padding: 0 0.4rem; border: 0; background: none; color: var(--soft); font: 400 1rem/1 var(--sans); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+html.tour .index h3 button { display: block; min-height: 44px; padding: 0 0.4rem; border: 0; background: none; color: var(--soft); font: 400 1rem/1 var(--sans); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .card { position: fixed; z-index: 3; left: 50%; bottom: 28px; translate: -50% 0; display: flex; gap: 0.6rem; align-items: center; max-width: min(34rem, calc(100vw - 24px)); padding: 0.7rem 0.7rem 0.7rem 1.4rem; border-radius: 32px; background: var(--glass); }
 .card[hidden] { display: none; }
 .card.quiet { padding: 0; }
@@ -220,7 +228,6 @@ html.tour.live .index h3 button { display: block; min-height: 44px; padding: 0 0
 	.lead { padding: 0.9rem 1rem 1rem; border-radius: 14px; background: var(--glass); }
 	.lead p { font-size: 1rem; line-height: 1.4; }
 	.lead p:first-child { font-size: 1.2rem; }
-	.poster { background-position: 46% center; }
 	.stop { align-content: end; padding: 0 12px; }
 	html.tour .plate { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; translate: none; margin: 0; }
 	html.tour .hero h1 { position: fixed; top: 4rem; left: var(--gutter); transition: opacity 0.25s; }

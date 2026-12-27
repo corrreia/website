@@ -11,6 +11,35 @@ const ROOMS = new Set(["office", "workshop", "kitchen", "living"]);
 const ROOM: Record<string, string> = { csrs: "office", speaker: "office", gadgets: "office", rack: "workshop", media: "living" };
 const all = <T extends HTMLElement>(what: string) => [...document.querySelectorAll<T>(what)];
 
+/**
+ * The list over the house. It works from the first moment, also while the model is still on its way,
+ * and it has its own place in the history, so the browser's Back closes it.
+ */
+const list = {
+	open: false, since: 0, returning: false,
+	/** What to walk up to once the model is in. */
+	then: null as string | null,
+	show(open: boolean) {
+		if (open === this.open) return; this.open = open; this.since = performance.now(); root.classList.toggle("listed", open);
+		if (open) document.querySelector<HTMLElement>(".sheet")!.scrollTop = 0; document.querySelector<HTMLElement>(open ? ".sheet .back-one" : ".tools a")?.focus({ preventScroll: true });
+	},
+	enter() { if (this.open) return; history.pushState({ ...history.state, list: true }, ""); this.show(true); },
+	leave() { if (!this.open) return; this.show(false); if (history.state?.list) { this.returning = true; history.back(); } },
+};
+declare global { interface Window { /** Says whether it took care of a step through the history. The head of the page asks, before the router can load everything again. */ turned?: (event: PopStateEvent) => boolean } }
+window.turned = (event) => {
+	if (!root.classList.contains("tour")) return false;
+	const listed = !!event.state?.list; if (!list.returning && listed === list.open) return false;
+	list.returning = false; list.show(listed); return true;
+};
+addEventListener("click", (event) => {
+	if (!root.classList.contains("tour") || event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+	if (event.target.closest('a[href="#index"]')) { event.preventDefault(); list.enter(); }
+	else if (event.target.closest("[data-shut]")) list.leave();
+	else { const jump = event.target.closest<HTMLElement>("[data-go]"); if (jump) { list.then = jump.dataset.go!; list.leave(); } }
+}, true);
+addEventListener("keydown", (event) => { if (event.key === "Escape" && list.open) { event.stopImmediatePropagation(); list.leave(); } }, true);
+
 async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 	const tip = document.querySelector<HTMLElement>("#tip")!, bar = document.querySelector<HTMLElement>("#loading")!;
 	const parts = all("[data-stop]"), stops = new Set(parts.map((p) => p.dataset.stop!)), narrow = innerWidth < 800;
@@ -87,8 +116,8 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 	}, { signal: end, passive: true });
 	end.addEventListener("abort", () => { root.style.cursor = ""; });
 	// ---------------------------------------------------------------- walking up to one, and back
-	const card = document.querySelector<HTMLElement>(".card")!, back = document.querySelector<HTMLElement>("[data-back]")!, sheet = document.querySelector<HTMLElement>(".sheet")!;
-	let here = "all", listed = false, shut = 0;
+	const card = document.querySelector<HTMLElement>(".card")!, back = document.querySelector<HTMLElement>("[data-back]")!;
+	let here = "all";
 	const near = (id: string | null) => {
 		if (!id) world.leave(); else if (!world.approach(id)) return;
 		root.classList.toggle("near", !!id); card.hidden = !id; card.classList.toggle("quiet", !id || !document.querySelector(`[data-card="${id}"]`));
@@ -111,24 +140,20 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 	let rest = 0;
 	const pull = (by: number, x: number, y: number) => { const now = performance.now(); if (now < rest) { if (by > 1) rest = now + 220; return; } if (!world.pull(by, x, y) && (world.focus || here !== "all")) { out(); rest = now + 500; } };
 	addEventListener("wheel", (event) => {
-		const on = event.target as Element, plate = on.closest(".plate"); if (listed || (plate && plate.scrollHeight > plate.clientHeight + 1)) return;
+		const on = event.target as Element, plate = on.closest(".plate"); if (list.open || (plate && plate.scrollHeight > plate.clientHeight + 1)) return;
 		event.preventDefault(); const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? innerHeight : 1, most = (d: number) => Math.max(-140, Math.min(140, d * unit));
 		if (Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.5) { if (world.focus) world.orbit(most(event.deltaX) * 0.08, 0); else drag(-most(event.deltaX), 0); return; }
 		pull(Math.exp(most(event.deltaY) * (event.ctrlKey ? 0.009 : 0.0019)), event.clientX, event.clientY);
 	}, { signal: end, passive: false });
-	const list = (open: boolean) => {
-		if (open === listed) return; listed = open; shut = performance.now(); root.classList.toggle("listed", open); hover(null);
-		if (open) sheet.scrollTop = 0; document.querySelector<HTMLElement>(open ? "[data-shut]" : ".tools a")!.focus({ preventScroll: true });
-	};
 	const drag = (dx: number, dy: number) => { world.side -= dx * world.metre; world.rise += dy * world.metre; };
 	end.addEventListener("abort", () => root.classList.remove("near", "tour", "away", "in"));
 	addEventListener("keydown", (event) => {
 		const on = event.target instanceof Element ? event.target : null;
 		if (event.altKey || event.ctrlKey || event.metaKey || on?.closest("input, textarea")) return;
-		if (event.key === "Escape") return listed ? list(false) : out();
-		if (!listed && ["+", "=", "-"].includes(event.key)) return pull(event.key === "-" ? 1.3 : 1 / 1.3, innerWidth / 2, innerHeight / 2);
+		if (event.key === "Escape") return out();
+		if (!list.open && ["+", "=", "-"].includes(event.key)) return pull(event.key === "-" ? 1.3 : 1 / 1.3, innerWidth / 2, innerHeight / 2);
 		const way = ({ ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, [number, number]>)[event.key];
-		if (!way || listed || on?.closest(".plate")) return;
+		if (!way || list.open || on?.closest(".plate")) return;
 		event.preventDefault(); if (world.focus) world.orbit(-way[0] * 18, way[1] * 8); else { drag(way[0] * innerHeight * 0.16, way[1] * innerHeight * 0.16); if (way[1]) world.settle(way[1]); }
 	}, { signal: end });
 	// Drag to move the place around, with a finger or the mouse. With the right button, or the wheel pressed, you look around instead; close to something, every drag does.
@@ -168,9 +193,6 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 		if (button) return world.act(button.dataset.act!);
 		if (target.closest("[data-leave]")) return near(null);
 		if (target.closest("[data-back]")) return out();
-		if (target.closest("[data-shut]")) return list(false);
-		if (target.closest('a[href="#index"]')) { event.preventDefault(); return list(true); }
-		const jump = target.closest<HTMLElement>("[data-go]"); if (jump) { list(false); return go(jump.dataset.go!); }
 		if (press(target) || !free(event) || dragged) return;
 		const found = world.pick(event.clientX, event.clientY, true);
 		// A click on nothing in particular is a step back.
@@ -190,14 +212,15 @@ async function open(canvas: HTMLCanvasElement, end: AbortSignal) {
 		requestAnimationFrame(tick);
 		const gone = Math.max(0, (now - before) / 1000), dt = Math.min(0.05, gone); before = now;
 		// Nothing to see behind the list once it is there.
-		if (listed && now - shut > 300) return;
+		if (list.open && now - list.since > 300) { hover(null); return; }
+		if (list.then) { const id = list.then; list.then = null; if (world.focus) near(null); go(id); }
 		const first = here === "all", room_ = ROOMS.has(here), slim = innerWidth < 800;
 		const away = Math.hypot(world.side, world.rise) > (first ? 2.5 : VIEWS[here]!.wide * 0.7) && !world.focus || (first && world.zoom < 0.85); root.classList.toggle("away", away); back.hidden = first && !away; root.classList.toggle("in", !first || !!world.focus || world.zoom < 0.5);
 		const aside = first ? { x: 0, y: slim ? 0.02 : 0 } : room_ ? { x: 0, y: 0 } : slim ? { x: 0, y: -0.21 } : { x: 0.16, y: 0 }, room = first ? { w: slim ? 0.98 : 1, h: slim ? 0.6 : 1 } : room_ ? { w: slim ? 1.9 : 0.94, h: 0.9 } : slim ? { w: 0.98, h: 0.42 } : { w: 0.6, h: 0.8 };
 		world.calm = calm.matches; world.time = time();
 		world.look(VIEWS[first && slim ? "small" : here]!, aside, room, lean, Math.min(0.05, gone));
 		world.frame((now - start) / 1000, dt);
-		if (look && (beat = (beat + 1) % 4) === 0) { const found = held?.moved || listed ? null : world.pick(at.x, at.y, !world.focus); hover(found && !found.secret && found.id !== world.focus && !same(found.id) ? found.label : null); };
+		if (look && (beat = (beat + 1) % 4) === 0) { const found = held?.moved || list.open ? null : world.pick(at.x, at.y, !world.focus); hover(found && !found.secret && found.id !== world.focus && !same(found.id) ? found.label : null); };
 		// A slower machine gets fewer pixels instead of fewer frames.
 		if (now - start > 2500 && document.visibilityState === "visible") { slow = gone > 0.026 && gone < 0.25 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 45 && quality > 0.8) { quality = Math.max(0.8, Math.min(quality, devicePixelRatio) * 0.8); slow = 0; size(); } }
 		if (!root.classList.contains("live")) root.classList.add("live");
@@ -212,4 +235,5 @@ document.addEventListener("astro:page-load", () => {
 	const canvas = document.querySelector<HTMLCanvasElement>("#model");
 	root.classList.remove("live", "flat", "tour", "listed", "held", "near", "away", "in");
 	if (canvas) { root.classList.add("tour"); leave = new AbortController(); void open(canvas, leave.signal); }
+	list.open = list.returning = false; list.then = null; if (canvas && history.state?.list) list.show(true);
 });

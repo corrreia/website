@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import "@fontsource-variable/hubot-sans/standard.css";
 import "../styles/global.css";
+import letters from "@fontsource-variable/hubot-sans/files/hubot-sans-latin-standard-normal.woff2?url";
 import Icon from "../components/Icon.astro";
 
 interface Props {
@@ -52,7 +53,8 @@ const ogImageUrl = new URL(ogImage, base).href;
 		<link rel="alternate" type="text/markdown" href={markdownHref} title="Markdown version" />
 		<link rel="alternate" type="application/rss+xml" href="/rss.xml" title={`${siteTitle}, blog`} />
 		<link rel="icon" href="/favicon.ico" />
-		<script is:inline>
+		<link rel="preload" as="font" type="font/woff2" href={letters} crossorigin />
+		<script is:inline define:vars={{ isHome }}>
 			// Is it dark in Lisbon? The height of the sun there, to about a degree. The switch wins for the rest of the visit.
 			(() => {
 				const lit = () => {
@@ -65,7 +67,16 @@ const ogImageUrl = new URL(ogImage, base).href;
 					return high > 0.16 ? "day" : high > -0.07 ? "gold" : "night";
 				};
 				document.documentElement.dataset.light = lit();
-				document.addEventListener("astro:before-swap", (event) => { event.newDocument.documentElement.dataset.light = document.documentElement.dataset.light; event.newDocument.documentElement.className = document.documentElement.className; });
+				// The homepage is a house from its very first frame, and its picture is asked for before the styles are in.
+				if (isHome) {
+					const root = document.documentElement, link = document.createElement("link"); root.classList.add("tour");
+					link.rel = "preload"; link.as = "image"; link.fetchPriority = "high"; link.href = `/img/house-${root.dataset.light}${innerWidth < 800 ? "-s" : ""}.webp`; document.head.append(link);
+					// Without its script the page is a plain list, which is better than a picture.
+					addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement) root.classList.remove("tour"); }, true);
+				}
+				// Listeners on the window run in the order they came, so this one has to be here to be ahead of the router's.
+				addEventListener("popstate", (event) => { if (window.turned?.(event)) event.stopImmediatePropagation(); });
+				document.addEventListener("astro:before-swap", (event) => { event.newDocument.documentElement.dataset.light = document.documentElement.dataset.light; event.newDocument.documentElement.className = event.newDocument.querySelector("#model") ? "tour" : ""; });
 			})();
 		</script>
 		<ClientRouter />
